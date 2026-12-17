@@ -56,10 +56,10 @@ export const LineChart = ({ series, unite = "" }: { series: Serie[]; unite?: str
       {dates.length > 1 && (
         <>
           <text x={MARGES.gauche} y={HAUTEUR - 6} fontSize="10" fill="#737373">
-            {formatJour(dates[0])}
+            {formatJour(dates[0] ?? "")}
           </text>
           <text x={LARGEUR - MARGES.droite - 30} y={HAUTEUR - 6} fontSize="10" fill="#737373">
-            {formatJour(dates[dates.length - 1])}
+            {formatJour(dates[dates.length - 1] ?? "")}
           </text>
         </>
       )}

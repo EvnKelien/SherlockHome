@@ -13,7 +13,6 @@ import type { ReactNode } from "react";
 import { NotFound } from "./not-found";
 import { RootScreensContext } from "./root-screens";
 import type { RootScreens, RootTexts } from "./root-screens";
-import { Route as IndexRoute } from "./routes/index";
 
 /**
  * A source that answers in French whatever it is asked, as a capability would contribute; `asked`
@@ -55,16 +54,6 @@ const french = (
       return FRENCH;
     },
   };
-};
-
-const home = (): RouteComponent => {
-  const Home = IndexRoute.options.component;
-
-  if (Home === undefined) {
-    throw new Error("The index route has no component.");
-  }
-
-  return Home;
 };
 
 const renderRoot = (

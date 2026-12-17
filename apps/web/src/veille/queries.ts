@@ -6,8 +6,8 @@ import {
   creerZone,
   derniereSynthese,
   ecrireCriteres,
-  historiqueSyntheses,
   lancerCollecte,
+  lireCriteres,
   listerAnnonces,
   listerZones,
   seriesIndicateurs,
@@ -15,12 +15,8 @@ import {
 } from "@/api/generated";
 import { unwrap } from "@/api/unwrap";
 import type {
-  AnnonceLecture,
   CriteresLecture,
-  CollecteLancee,
-  SyntheseLecture,
   ZoneCreation,
-  ZoneLecture,
 } from "@/api/generated/types.gen";
 
 export type FiltresAnnonces = {
@@ -83,7 +79,5 @@ export const ecrireCriteresMutation = () =>
 export const lancerCollecteMutation = () =>
   mutationOptions({
     mutationFn: (dryRun: boolean) =>
-      lancerCollecte({ query: { dry_run: dryRun }, throwOnError: true }).then(
-        (data) => data as CollecteLancee
-      ),
+      lancerCollecte({ query: { dry_run: dryRun }, throwOnError: true }).then(unwrap),
   });

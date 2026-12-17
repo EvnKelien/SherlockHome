@@ -20,11 +20,12 @@ import {
 } from "@/veille/queries";
 
 const COULEURS = ["#2563eb", "#dc2626", "#059669", "#d97706", "#7c3aed"];
+const COULEUR_PAR_DEFAUT = "#2563eb";
 
-const Card = ({ titre, enfants }: { titre: string; enfants: React.ReactNode }) => (
+const Card = ({ titre, children }: { titre: string; children: React.ReactNode }) => (
   <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
     <h2 className="mb-3 text-lg font-semibold text-neutral-900">{titre}</h2>
-    {enfants}
+    {children}
   </section>
 );
 
@@ -181,7 +182,7 @@ const Historique = () => {
   const { data: series = [] } = useQuery(indicateursQuery);
   const seriesPrixM2 = series.map((serie, index) => ({
     nom: serie.zone_nom,
-    couleur: COULEURS[index % COULEURS.length],
+    couleur: COULEURS[index % COULEURS.length] ?? COULEUR_PAR_DEFAUT,
     points: serie.points.map((point) => ({
       date: point.date_snapshot,
       value: point.prix_m2_median_annonces,
@@ -189,7 +190,7 @@ const Historique = () => {
   }));
   const seriesDvf = series.map((serie, index) => ({
     nom: serie.zone_nom,
-    couleur: COULEURS[index % COULEURS.length],
+    couleur: COULEURS[index % COULEURS.length] ?? COULEUR_PAR_DEFAUT,
     points: serie.points.map((point) => ({
       date: point.date_snapshot,
       value: point.prix_m2_median_dvf,
@@ -411,6 +412,7 @@ const Collecte = () => {
           setMessage(null);
           try {
             const resultat = await lancer.mutateAsync(false);
+            await queryClient.invalidateQueries({ queryKey: ["veille"] });
             setMessage(`Collecte lancée (${resultat.execution_id ?? "?"})`);
           } catch (error) {
             setMessage(error instanceof Error ? error.message : "échec du déclenchement");
@@ -426,6 +428,7 @@ const Collecte = () => {
           setMessage(null);
           try {
             const resultat = await lancer.mutateAsync(true);
+            await queryClient.invalidateQueries({ queryKey: ["veille"] });
             setMessage(
               `Test collecté: ${resultat.message} — exécution ${resultat.execution_id ?? "?"}`
             );

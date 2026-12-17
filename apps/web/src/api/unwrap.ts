@@ -57,21 +57,23 @@ export const refusal = (
  * when refused, which is thrown here too rather than returned as `undefined`.
  */
 export const unwrap = async <T>(
-  promise: Promise<{ data: T; error?: unknown }>
+  // A `.then(unwrap)` callback receives the resolved result, the tests pass promises; `await`
+  // accepts both, and the union keeps `T` inferred from the data either way.
+  result: Promise<{ data: T; error?: unknown }> | { data: T; error?: unknown }
 ): Promise<T> => {
-  let result: { data: T; error?: unknown };
+  let resolved: { data: T; error?: unknown };
 
   try {
-    result = await promise;
+    resolved = await result;
   } catch (error) {
     throw refusal(error);
   }
 
-  if (result.error !== undefined) {
-    throw refusal(result.error);
+  if (resolved.error !== undefined) {
+    throw refusal(resolved.error);
   }
 
-  return result.data;
+  return resolved.data;
 };
 
 /**
