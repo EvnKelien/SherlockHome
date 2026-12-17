@@ -1,0 +1,476 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+
+import type { ZoneCreation } from "@/api/generated/types.gen";
+import { CarteAnnonces } from "@/veille/carte-annonces";
+import { Legende, LineChart } from "@/veille/line-chart";
+import { MarkdownSimple } from "@/veille/markdown-simple";
+import {
+  annoncesQuery,
+  criteresQuery,
+  creerZoneMutation,
+  ecrireCriteresMutation,
+  indicateursQuery,
+  lancerCollecteMutation,
+  supprimerZoneMutation,
+  syntheseQuery,
+  zonesQuery,
+  type FiltresAnnonces,
+} from "@/veille/queries";
+
+const COULEURS = ["#2563eb", "#dc2626", "#059669", "#d97706", "#7c3aed"];
+
+const Card = ({ titre, enfants }: { titre: string; enfants: React.ReactNode }) => (
+  <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+    <h2 className="mb-3 text-lg font-semibold text-neutral-900">{titre}</h2>
+    {enfants}
+  </section>
+);
+
+const Synthese = () => {
+  const { data, isError } = useQuery(syntheseQuery);
+  if (isError || !data) {
+    return (
+      <p className="text-sm text-neutral-500">
+        Pas encore de synthèse. Lancez la première collecte ci-dessus.
+      </p>
+    );
+  }
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-4 text-sm text-neutral-600">
+        <span>
+          {data.nb_nouveautes} nouveauté{data.nb_nouveautes > 1 ? "s" : ""}
+        </span>
+        <span>{data.nb_baisses_prix} baisse(s) de prix</span>
+        <span>
+          sources actives: {data.sources_ok}/{data.sources_total}
+        </span>
+        <span className="ml-auto text-neutral-400">mise à jour: {data.date_synthese}</span>
+      </div>
+      <MarkdownSimple texte={data.resume_md} />
+      {data.faits_marquants.length > 0 && (
+        <ul className="ml-5 list-disc space-y-1 text-sm text-neutral-700">
+          {data.faits_marquants.map((fait, index) => (
+            <li key={index}>{fait}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};
+
+const Annonces = () => {
+  const { data: zones = [] } = useQuery(zonesQuery);
+  const [filtres, setFiltres] = useState<FiltresAnnonces>({});
+  const { data: annonces = [], isLoading } = useQuery(annoncesQuery(filtres));
+
+  const champ =
+    "rounded-md border border-neutral-300 px-2 py-1 text-sm focus:border-blue-500 focus:outline-none";
+  const change = (cle: keyof FiltresAnnonces) => (valeur: string) =>
+    setFiltres((actuels) => ({
+      ...actuels,
+      [cle]: valeur === "" ? undefined : Number(valeur),
+    }));
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <select
+          className={champ}
+          value={filtres.zone_id ?? ""}
+          onChange={(event) => change("zone_id")(event.target.value)}
+          aria-label="Zone"
+        >
+          <option value="">Toutes les zones</option>
+          {zones.map((zone) => (
+            <option key={zone.id} value={zone.id}>
+              {zone.nom}
+            </option>
+          ))}
+        </select>
+        <input
+          className={champ}
+          type="number"
+          placeholder="Prix max €"
+          value={filtres.prix_max ?? ""}
+          onChange={(event) => change("prix_max")(event.target.value)}
+        />
+        <input
+          className={champ}
+          type="number"
+          placeholder="Surface min m²"
+          value={filtres.surface_min ?? ""}
+          onChange={(event) => change("surface_min")(event.target.value)}
+        />
+        <input
+          className={champ}
+          type="number"
+          placeholder="Pièces min"
+          value={filtres.pieces_min ?? ""}
+          onChange={(event) => change("pieces_min")(event.target.value)}
+        />
+        <select
+          className={champ}
+          value={filtres.depuis_jours ?? ""}
+          onChange={(event) => change("depuis_jours")(event.target.value)}
+          aria-label="Nouveautés depuis"
+        >
+          <option value="">Toutes les dates</option>
+          <option value="1">24 h</option>
+          <option value="7">7 jours</option>
+          <option value="30">30 jours</option>
+        </select>
+      </div>
+      {isLoading ? (
+        <p className="text-sm text-neutral-500">Chargement…</p>
+      ) : annonces.length === 0 ? (
+        <p className="text-sm text-neutral-500">Aucune annonce pour ces filtres.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-neutral-200 text-left text-xs text-neutral-500">
+                <th className="py-2 pr-3">Prix</th>
+                <th className="py-2 pr-3">€/m²</th>
+                <th className="py-2 pr-3">Surface</th>
+                <th className="py-2 pr-3">Pièces</th>
+                <th className="py-2 pr-3">Ville</th>
+                <th className="py-2 pr-3">DPE</th>
+                <th className="py-2 pr-3">Sources</th>
+                <th className="py-2 pr-3">Lien</th>
+              </tr>
+            </thead>
+            <tbody>
+              {annonces.map((annonce) => (
+                <tr key={annonce.id} className="border-b border-neutral-100">
+                  <td className="py-2 pr-3 font-medium">
+                    {annonce.prix_eur.toLocaleString("fr-FR")} €
+                  </td>
+                  <td className="py-2 pr-3">{annonce.prix_m2 ?? "—"}</td>
+                  <td className="py-2 pr-3">{annonce.surface_m2 ?? "—"} m²</td>
+                  <td className="py-2 pr-3">{annonce.nb_pieces ?? "—"}</td>
+                  <td className="py-2 pr-3">{annonce.ville ?? "—"}</td>
+                  <td className="py-2 pr-3">{annonce.dpe ?? "—"}</td>
+                  <td className="py-2 pr-3 text-neutral-500">{annonce.sources.join(", ")}</td>
+                  <td className="py-2 pr-3">
+                    {annonce.url && (
+                      <a
+                        className="text-blue-600 hover:underline"
+                        href={annonce.url}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Voir
+                      </a>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <CarteAnnonces annonces={annonces} zones={zones} />
+    </div>
+  );
+};
+
+const Historique = () => {
+  const { data: series = [] } = useQuery(indicateursQuery);
+  const seriesPrixM2 = series.map((serie, index) => ({
+    nom: serie.zone_nom,
+    couleur: COULEURS[index % COULEURS.length],
+    points: serie.points.map((point) => ({
+      date: point.date_snapshot,
+      value: point.prix_m2_median_annonces,
+    })),
+  }));
+  const seriesDvf = series.map((serie, index) => ({
+    nom: serie.zone_nom,
+    couleur: COULEURS[index % COULEURS.length],
+    points: serie.points.map((point) => ({
+      date: point.date_snapshot,
+      value: point.prix_m2_median_dvf,
+    })),
+  }));
+  const taux = series.flatMap((serie) => serie.points.map((point) => point.taux_20_ans));
+  return (
+    <div className="space-y-6">
+      <div>
+        <h3 className="mb-2 text-sm font-medium text-neutral-700">
+          Prix médian des offres (€/m²)
+        </h3>
+        <LineChart series={seriesPrixM2} unite=" €" />
+        <Legende series={seriesPrixM2} />
+      </div>
+      <div>
+        <h3 className="mb-2 text-sm font-medium text-neutral-700">
+          Prix médian des ventes réelles DVF (€/m²)
+        </h3>
+        <LineChart series={seriesDvf} unite=" €" />
+        <Legende series={seriesDvf} />
+      </div>
+      {taux.some((valeur) => valeur !== null) && (
+        <div>
+          <h3 className="mb-2 text-sm font-medium text-neutral-700">
+            Taux moyen du crédit 20 ans (%)
+          </h3>
+          <LineChart
+            series={[
+              {
+                nom: "taux 20 ans",
+                couleur: "#059669",
+                points: series.flatMap((serie) =>
+                  serie.points.map((point) => ({
+                    date: point.date_snapshot,
+                    value: point.taux_20_ans,
+                  }))
+                ),
+              },
+            ]}
+            unite=" %"
+          />
+        </div>
+      )}
+    </div>
+  );
+};
+
+const Zones = () => {
+  const queryClient = useQueryClient();
+  const { data: zones = [] } = useQuery(zonesQuery);
+  const creer = useMutation(creerZoneMutation());
+  const supprimer = useMutation(supprimerZoneMutation());
+  const [nom, setNom] = useState("");
+  const [typeZone, setTypeZone] = useState<"commune" | "rayon">("commune");
+  const [codeInsee, setCodeInsee] = useState("");
+  const [adresse, setAdresse] = useState("");
+  const [rayonKm, setRayonKm] = useState("10");
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  const soumettre = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setErreur(null);
+    const donnees: ZoneCreation =
+      typeZone === "commune"
+        ? { nom, type_zone: "commune", code_insee: codeInsee || null }
+        : { nom, type_zone: "rayon", adresse, rayon_km: Number(rayonKm) };
+    try {
+      await creer.mutateAsync(donnees);
+      setNom("");
+      setCodeInsee("");
+      setAdresse("");
+      await queryClient.invalidateQueries({ queryKey: ["veille", "zones"] });
+    } catch (error) {
+      setErreur(error instanceof Error ? error.message : "création impossible");
+    }
+  };
+
+  const champ =
+    "rounded-md border border-neutral-300 px-2 py-1 text-sm focus:border-blue-500 focus:outline-none";
+
+  return (
+    <div className="space-y-4">
+      <ul className="space-y-1 text-sm">
+        {zones.map((zone) => (
+          <li key={zone.id} className="flex items-center gap-2">
+            <span className="font-medium">{zone.nom}</span>
+            <span className="text-neutral-500">
+              {zone.type_zone === "commune"
+                ? `commune ${zone.code_insee ?? ""}`
+                : `${zone.adresse ?? ""} · ${zone.rayon_km ?? "?"} km`}
+            </span>
+            <button
+              type="button"
+              className="ml-auto text-red-600 hover:underline"
+              onClick={async () => {
+                await supprimer.mutateAsync(zone.id);
+                await queryClient.invalidateQueries({ queryKey: ["veille", "zones"] });
+              }}
+            >
+              supprimer
+            </button>
+          </li>
+        ))}
+      </ul>
+      <form className="flex flex-wrap items-center gap-2" onSubmit={soumettre}>
+        <input
+          className={champ}
+          placeholder="Nom de la zone"
+          value={nom}
+          onChange={(event) => setNom(event.target.value)}
+          required
+        />
+        <select
+          className={champ}
+          value={typeZone}
+          onChange={(event) => setTypeZone(event.target.value as "commune" | "rayon")}
+        >
+          <option value="commune">Commune</option>
+          <option value="rayon">Rayon</option>
+        </select>
+        {typeZone === "commune" ? (
+          <input
+            className={champ}
+            placeholder="Code INSEE (facultatif)"
+            value={codeInsee}
+            onChange={(event) => setCodeInsee(event.target.value)}
+          />
+        ) : (
+          <>
+            <input
+              className={champ}
+              placeholder="Adresse du centre"
+              value={adresse}
+              onChange={(event) => setAdresse(event.target.value)}
+              required
+            />
+            <input
+              className={champ}
+              type="number"
+              min="1"
+              max="100"
+              placeholder="Rayon km"
+              value={rayonKm}
+              onChange={(event) => setRayonKm(event.target.value)}
+            />
+          </>
+        )}
+        <button
+          type="submit"
+          className="rounded-md bg-blue-600 px-3 py-1 text-sm font-medium text-white hover:bg-blue-700"
+        >
+          Ajouter
+        </button>
+      </form>
+      {erreur && <p className="text-sm text-red-600">{erreur}</p>}
+    </div>
+  );
+};
+
+const Criteres = () => {
+  const queryClient = useQueryClient();
+  const { data } = useQuery(criteresQuery);
+  const [valeurs, setValeurs] = useState<Record<string, string>>({});
+  const enregistrer = useMutation(ecrireCriteresMutation());
+  const actuels = { ...(data?.criteres ?? {}), ...valeurs };
+  const CLEFS = [
+    ["budget_max_eur", "Budget max (€)"],
+    ["surface_min_m2", "Surface min (m²)"],
+    ["terrain_min_m2", "Terrain min (m²)"],
+    ["pieces_min", "Pièces min"],
+    ["dpe_exclus", "DPE exclus (ex: F,G)"],
+  ] as const;
+
+  return (
+    <form
+      className="flex flex-wrap items-end gap-3"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        await enregistrer.mutateAsync({
+          criteres: Object.fromEntries(
+            CLEFS.map(([cle]) => [cle, actuels[cle] ?? ""])
+          ),
+        });
+        await queryClient.invalidateQueries({ queryKey: ["veille", "criteres"] });
+      }}
+    >
+      {CLEFS.map(([cle, libelle]) => (
+        <label key={cle} className="flex flex-col gap-1 text-xs text-neutral-600">
+          {libelle}
+          <input
+            className="w-36 rounded-md border border-neutral-300 px-2 py-1 text-sm focus:border-blue-500 focus:outline-none"
+            value={actuels[cle] ?? ""}
+            onChange={(event) => setValeurs((etat) => ({ ...etat, [cle]: event.target.value }))}
+          />
+        </label>
+      ))}
+      <button
+        type="submit"
+        className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
+      >
+        Enregistrer
+      </button>
+    </form>
+  );
+};
+
+const Collecte = () => {
+  const queryClient = useQueryClient();
+  const lancer = useMutation(lancerCollecteMutation());
+  const [message, setMessage] = useState<string | null>(null);
+
+  return (
+    <div className="flex items-center gap-3">
+      <button
+        type="button"
+        className="rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700"
+        onClick={async () => {
+          setMessage(null);
+          try {
+            const resultat = await lancer.mutateAsync(false);
+            setMessage(`Collecte lancée (${resultat.execution_id ?? "?"})`);
+          } catch (error) {
+            setMessage(error instanceof Error ? error.message : "échec du déclenchement");
+          }
+        }}
+      >
+        Collecter maintenant
+      </button>
+      <button
+        type="button"
+        className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm text-neutral-700 hover:bg-neutral-50"
+        onClick={async () => {
+          setMessage(null);
+          try {
+            const resultat = await lancer.mutateAsync(true);
+            setMessage(
+              `Test collecté: ${resultat.message} — exécution ${resultat.execution_id ?? "?"}`
+            );
+          } catch (error) {
+            setMessage(error instanceof Error ? error.message : "échec du déclenchement");
+          }
+        }}
+      >
+        Test (sans écriture)
+      </button>
+      {message && <span className="text-sm text-neutral-600">{message}</span>}
+    </div>
+  );
+};
+
+const Dashboard = () => {
+  return (
+    <main className="mx-auto max-w-5xl space-y-6 p-6">
+      <header className="flex flex-wrap items-center gap-4">
+        <h1 className="text-2xl font-semibold text-neutral-900">
+          SherlockHome — veille immobilière
+        </h1>
+        <div className="ml-auto">
+          <Collecte />
+        </div>
+      </header>
+      <Card titre="Synthèse du jour">
+        <Synthese />
+      </Card>
+      <Card titre="Offres et carte">
+        <Annonces />
+      </Card>
+      <Card titre="Suivi du marché">
+        <Historique />
+      </Card>
+      <Card titre="Zones de veille">
+        <Zones />
+      </Card>
+      <Card titre="Critères d'achat">
+        <Criteres />
+      </Card>
+    </main>
+  );
+};
+
+export const Route = createFileRoute("/")({
+  component: Dashboard,
+});
