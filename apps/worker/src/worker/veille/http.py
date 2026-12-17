@@ -30,9 +30,11 @@ async def get_json(url: str, *, params: dict | None = None, headers: dict | None
         return response.json()
 
 
-async def get_text(url: str, *, headers: dict | None = None) -> str:
+async def get_text(
+    url: str, *, params: dict | None = None, headers: dict | None = None
+) -> str:
     async with await client() as http:
-        response = await http.get(url, headers=headers)
+        response = await http.get(url, params=params, headers=headers)
         response.raise_for_status()
         return response.text
 

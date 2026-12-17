@@ -71,3 +71,16 @@ def test_page_sans_prix_refusee() -> None:
 
     with pytest.raises(ValueError, match="prix introuvable"):
         annonce_depuis_html("<html><body>Rien ici</body></html>", "https://www.pap.fr/annonce/a-123456")
+
+
+def test_annonce_neuf_refusee_avant_tout_appel() -> None:
+    import pytest
+
+    with pytest.raises(ValueError, match="neuf"):
+        source_et_annonce_neuf("https://www.seloger.com/annonces/neuf/programme-angera-123456789.htm")
+
+
+def source_et_annonce_neuf(url: str) -> None:
+    from worker.veille.import_url import refuser_neuf
+
+    refuser_neuf(url)

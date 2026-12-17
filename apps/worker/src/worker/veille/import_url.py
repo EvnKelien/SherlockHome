@@ -42,6 +42,14 @@ _META_PRIX_INVERSE = re.compile(
 )
 _SURFACE_TITRE = re.compile(r"(\d{2,4}(?:[.,]\d)?)\s*m²", re.IGNORECASE)
 
+# The buyer only wants existing houses to renovate or buy: new-build (VEFA, programmes) is out.
+_NEUF = re.compile(r"/(?:neuf|programme|vefa)[-/]|/neuf\b", re.IGNORECASE)
+
+
+def refuser_neuf(url: str) -> None:
+    if _NEUF.search(urlparse(url).path):
+        raise ValueError("annonce de neuf/programme ignorée (maisons anciennes uniquement)")
+
 
 def source_depuis_url(url: str) -> str:
     hôte = (urlparse(url).hostname or "").lower()
@@ -156,5 +164,6 @@ def annonce_depuis_html(html: str, url: str) -> AnnonceBrute:
 
 async def importer_url(url: str) -> AnnonceBrute:
     source_depuis_url(url)  # reject unsupported sites before fetching anything
+    refuser_neuf(url)
     html = await get_text(url)
     return annonce_depuis_html(html, url)

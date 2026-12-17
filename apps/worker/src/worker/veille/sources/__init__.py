@@ -3,11 +3,12 @@
 from worker.veille.domain import ResultatCollecte
 from worker.veille.sources.bienici import collecter_bienici
 from worker.veille.sources.leboncoin import collecter_leboncoin
+from worker.veille.sources.orpi import collecter_orpi
 from worker.veille.sources.pap import collecter_pap
 from worker.veille.sources.seloger import collecter_seloger
 from worker.veille.zone_geo import ZoneGeo
 
-SOURCES_ANNONCES = ("seloger", "leboncoin", "pap", "bienici")
+SOURCES_ANNONCES = ("seloger", "leboncoin", "pap", "bienici", "orpi")
 
 
 async def collecter_annonces(
@@ -18,5 +19,6 @@ async def collecter_annonces(
         "leboncoin": await collecter_leboncoin(zones, criteres),
         "pap": await collecter_pap(zones),
         "bienici": await collecter_bienici(zones, criteres),
+        "orpi": await collecter_orpi(zones),
     }
     return results
