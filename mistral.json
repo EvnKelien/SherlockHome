@@ -2,6 +2,11 @@
   "schemaVersion": 2,
   "kind": "app",
   "name": "sherlockhome",
+  "deployment": {
+    "organizationId": "cda682bb-92ad-4624-babb-94544620ad08",
+    "workspaceId": "723998e5-79d1-461f-80de-ff4af7bb6416",
+    "appId": "01a2846b-ae3c-7283-8b54-b3241fe33769"
+  },
   "modules": [
     {
       "type": "app",
