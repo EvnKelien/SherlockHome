@@ -11,6 +11,7 @@ import {
   criteresQuery,
   creerZoneMutation,
   ecrireCriteresMutation,
+  importerAnnoncesMutation,
   indicateursQuery,
   lancerCollecteMutation,
   supprimerZoneMutation,
@@ -351,6 +352,69 @@ const Zones = () => {
   );
 };
 
+const ImportLiens = () => {
+  const queryClient = useQueryClient();
+  const importer = useMutation(importerAnnoncesMutation());
+  const [texte, setTexte] = useState("");
+  const [messages, setMessages] = useState<string[]>([]);
+
+  const soumettre = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const urls = texte
+      .split(/\s+/)
+      .map((url) => url.trim())
+      .filter((url) => url.startsWith("http"));
+    if (urls.length === 0) {
+      return;
+    }
+    setMessages([]);
+    try {
+      const resultat = await importer.mutateAsync(urls);
+      setMessages(
+        resultat.resultats.map((r) =>
+          r.ok ? `✓ ${r.url}` : `✗ ${r.url} — ${r.detail ?? "échec"}`
+        )
+      );
+      setTexte("");
+      await queryClient.invalidateQueries({ queryKey: ["veille"] });
+    } catch (error) {
+      setMessages([error instanceof Error ? error.message : "import impossible"]);
+    }
+  };
+
+  const champ =
+    "rounded-md border border-neutral-300 px-2 py-1 text-sm focus:border-blue-500 focus:outline-none";
+
+  return (
+    <form className="space-y-2" onSubmit={soumettre}>
+      <textarea
+        className={`${champ} w-full`}
+        rows={3}
+        placeholder="Collez un ou plusieurs liens d'annonce (SeLoger, Leboncoin, PAP, Bien'ici) — un par ligne"
+        value={texte}
+        onChange={(event) => setTexte(event.target.value)}
+      />
+      <div className="flex items-center gap-3">
+        <button
+          type="submit"
+          className="rounded-md bg-blue-600 px-3 py-1 text-sm font-medium text-white hover:bg-blue-700"
+          disabled={importer.isPending}
+        >
+          {importer.isPending ? "Import…" : "Importer"}
+        </button>
+        <span className="text-xs text-neutral-500">
+          L'annonce est lue, géolocalisée et suivie comme les autres (prix, historique, carte).
+        </span>
+      </div>
+      {messages.map((message, index) => (
+        <p key={index} className="text-sm text-neutral-700">
+          {message}
+        </p>
+      ))}
+    </form>
+  );
+};
+
 const Criteres = () => {
   const queryClient = useQueryClient();
   const { data } = useQuery(criteresQuery);
@@ -466,6 +530,9 @@ const Dashboard = () => {
       </Card>
       <Card titre="Zones de veille">
         <Zones />
+      </Card>
+      <Card titre="Import par lien">
+        <ImportLiens />
       </Card>
       <Card titre="Critères d'achat">
         <Criteres />

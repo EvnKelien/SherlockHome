@@ -6,6 +6,7 @@ import {
   creerZone,
   derniereSynthese,
   ecrireCriteres,
+  importerAnnonces,
   lancerCollecte,
   lireCriteres,
   listerAnnonces,
@@ -80,4 +81,10 @@ export const lancerCollecteMutation = () =>
   mutationOptions({
     mutationFn: (dryRun: boolean) =>
       lancerCollecte({ query: { dry_run: dryRun }, throwOnError: true }).then(unwrap),
+  });
+
+export const importerAnnoncesMutation = () =>
+  mutationOptions({
+    mutationFn: (urls: string[]) =>
+      importerAnnonces({ body: { urls }, throwOnError: true }).then(unwrap),
   });

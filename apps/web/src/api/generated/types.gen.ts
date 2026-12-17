@@ -113,6 +113,16 @@ export type CriteresLecture = {
 };
 
 /**
+ * DemandeImport
+ */
+export type DemandeImport = {
+    /**
+     * Urls
+     */
+    urls: Array<string>;
+};
+
+/**
  * DependencyStatus
  */
 export type DependencyStatus = {
@@ -196,6 +206,46 @@ export type PointIndicateur = {
      * Taux 20 Ans
      */
     taux_20_ans: number | null;
+};
+
+/**
+ * ResultatImport
+ */
+export type ResultatImport = {
+    /**
+     * Baisses Prix
+     */
+    baisses_prix: number;
+    /**
+     * Hausses Prix
+     */
+    hausses_prix: number;
+    /**
+     * Nouveautes
+     */
+    nouveautes: number;
+    /**
+     * Resultats
+     */
+    resultats: Array<ResultatUrl>;
+};
+
+/**
+ * ResultatUrl
+ */
+export type ResultatUrl = {
+    /**
+     * Detail
+     */
+    detail?: string | null;
+    /**
+     * Ok
+     */
+    ok: boolean;
+    /**
+     * Url
+     */
+    url: string;
 };
 
 /**
@@ -500,6 +550,31 @@ export type EcrireCriteresResponses = {
 };
 
 export type EcrireCriteresResponse = EcrireCriteresResponses[keyof EcrireCriteresResponses];
+
+export type ImporterAnnoncesData = {
+    body: DemandeImport;
+    path?: never;
+    query?: never;
+    url: '/api/veille/import_urls';
+};
+
+export type ImporterAnnoncesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ImporterAnnoncesError = ImporterAnnoncesErrors[keyof ImporterAnnoncesErrors];
+
+export type ImporterAnnoncesResponses = {
+    /**
+     * Successful Response
+     */
+    200: ResultatImport;
+};
+
+export type ImporterAnnoncesResponse = ImporterAnnoncesResponses[keyof ImporterAnnoncesResponses];
 
 export type SeriesIndicateursData = {
     body?: never;

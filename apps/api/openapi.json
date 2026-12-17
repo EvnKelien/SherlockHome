@@ -234,6 +234,24 @@
         "title": "CriteresLecture",
         "type": "object"
       },
+      "DemandeImport": {
+        "properties": {
+          "urls": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Urls",
+            "type": "array"
+          }
+        },
+        "required": [
+          "urls"
+        ],
+        "title": "DemandeImport",
+        "type": "object"
+      },
       "DependencyStatus": {
         "properties": {
           "configured": {
@@ -384,6 +402,66 @@
           "taux_20_ans"
         ],
         "title": "PointIndicateur",
+        "type": "object"
+      },
+      "ResultatImport": {
+        "properties": {
+          "baisses_prix": {
+            "title": "Baisses Prix",
+            "type": "integer"
+          },
+          "hausses_prix": {
+            "title": "Hausses Prix",
+            "type": "integer"
+          },
+          "nouveautes": {
+            "title": "Nouveautes",
+            "type": "integer"
+          },
+          "resultats": {
+            "items": {
+              "$ref": "#/components/schemas/ResultatUrl"
+            },
+            "title": "Resultats",
+            "type": "array"
+          }
+        },
+        "required": [
+          "resultats",
+          "nouveautes",
+          "baisses_prix",
+          "hausses_prix"
+        ],
+        "title": "ResultatImport",
+        "type": "object"
+      },
+      "ResultatUrl": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "ok"
+        ],
+        "title": "ResultatUrl",
         "type": "object"
       },
       "SerieZone": {
@@ -950,6 +1028,47 @@
         "summary": "Ecrire Criteres",
         "tags": [
           "criteres"
+        ]
+      }
+    },
+    "/api/veille/import_urls": {
+      "post": {
+        "operationId": "importer_annonces",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeImport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatImport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Importer Annonces",
+        "tags": [
+          "import"
         ]
       }
     },

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreerZoneData, CreerZoneErrors, CreerZoneResponses, DerniereSyntheseData, DerniereSyntheseResponses, EcrireCriteresData, EcrireCriteresErrors, EcrireCriteresResponses, HealthData, HealthResponses, HistoriqueSynthesesData, HistoriqueSynthesesErrors, HistoriqueSynthesesResponses, LancerCollecteData, LancerCollecteErrors, LancerCollecteResponses, LireCriteresData, LireCriteresResponses, ListerAnnoncesData, ListerAnnoncesErrors, ListerAnnoncesResponses, ListerZonesData, ListerZonesResponses, SeriesIndicateursData, SeriesIndicateursErrors, SeriesIndicateursResponses, SupprimerZoneData, SupprimerZoneErrors, SupprimerZoneResponses } from './types.gen';
+import type { CreerZoneData, CreerZoneErrors, CreerZoneResponses, DerniereSyntheseData, DerniereSyntheseResponses, EcrireCriteresData, EcrireCriteresErrors, EcrireCriteresResponses, HealthData, HealthResponses, HistoriqueSynthesesData, HistoriqueSynthesesErrors, HistoriqueSynthesesResponses, ImporterAnnoncesData, ImporterAnnoncesErrors, ImporterAnnoncesResponses, LancerCollecteData, LancerCollecteErrors, LancerCollecteResponses, LireCriteresData, LireCriteresResponses, ListerAnnoncesData, ListerAnnoncesErrors, ListerAnnoncesResponses, ListerZonesData, ListerZonesResponses, SeriesIndicateursData, SeriesIndicateursErrors, SeriesIndicateursResponses, SupprimerZoneData, SupprimerZoneErrors, SupprimerZoneResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -46,6 +46,18 @@ export const lireCriteres = <ThrowOnError extends boolean = false>(options?: Opt
  */
 export const ecrireCriteres = <ThrowOnError extends boolean = false>(options: Options<EcrireCriteresData, ThrowOnError>): RequestResult<EcrireCriteresResponses, EcrireCriteresErrors, ThrowOnError> => (options.client ?? client).put<EcrireCriteresResponses, EcrireCriteresErrors, ThrowOnError>({
     url: '/api/veille/criteres',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Importer Annonces
+ */
+export const importerAnnonces = <ThrowOnError extends boolean = false>(options: Options<ImporterAnnoncesData, ThrowOnError>): RequestResult<ImporterAnnoncesResponses, ImporterAnnoncesErrors, ThrowOnError> => (options.client ?? client).post<ImporterAnnoncesResponses, ImporterAnnoncesErrors, ThrowOnError>({
+    url: '/api/veille/import_urls',
     ...options,
     headers: {
         'Content-Type': 'application/json',
