@@ -3,9 +3,27 @@
 import { useEffect, useRef, useState } from "react";
 import type { Map as LeafletMap } from "leaflet";
 
+// Without its stylesheet Leaflet renders in fragments — tiles scattered, panes and controls
+// stacked on top of each other — and its bundled assets must be re-pointed through the bundler,
+// or the default marker icons resolve against the page URL and 404.
+import "leaflet/dist/leaflet.css";
+import iconRetinaUrl from "leaflet/dist/images/marker-icon-2x.png";
+import iconShadowUrl from "leaflet/dist/images/marker-shadow.png";
+import iconUrl from "leaflet/dist/images/marker-icon.png";
+
 import type { AnnonceLecture, ZoneLecture } from "@/api/generated/types.gen";
 
 type Props = { annonces: AnnonceLecture[]; zones: ZoneLecture[] };
+
+const iconeParDefaut = async () => {
+  const L = await import("leaflet");
+  L.Icon.Default.mergeOptions({
+    iconUrl,
+    iconRetinaUrl,
+    shadowUrl: iconShadowUrl,
+  });
+  return L;
+};
 
 export const CarteAnnonces = ({ annonces, zones }: Props) => {
   const conteneur = useRef<HTMLDivElement>(null);
@@ -15,7 +33,7 @@ export const CarteAnnonces = ({ annonces, zones }: Props) => {
   useEffect(() => {
     let annule = false;
     const initialiser = async () => {
-      const L = (await import("leaflet")).default;
+      const L = (await iconeParDefaut()).default;
       if (annule || !conteneur.current || carte.current) {
         return;
       }
@@ -39,7 +57,7 @@ export const CarteAnnonces = ({ annonces, zones }: Props) => {
       return;
     }
     const dessiner = async () => {
-      const L = (await import("leaflet")).default;
+      const L = (await iconeParDefaut()).default;
       const map = carte.current;
       if (!map) {
         return;
