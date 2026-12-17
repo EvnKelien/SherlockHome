@@ -29,6 +29,7 @@ class VeilleResume(BaseModel):
     baisses_prix: int = 0
     sorties: int = 0
     ventes_dvf_ajoutees: int = 0
+    erreur_dvf: str | None = None
     sources_ok: int = 0
     sources_total: int = 0
     erreurs_sources: dict[str, str] = {}
@@ -267,6 +268,7 @@ class VeilleImmobiliere:
             baisses_prix=resume.baisses_prix,
             sorties=resume.sorties,
             ventes_dvf_ajoutees=resume_dvf.ventes_ajoutees,
+            erreur_dvf=resume_dvf.erreur,
             sources_ok=resume.sources_ok,
             sources_total=resume.sources_total,
             erreurs_sources=erreurs,

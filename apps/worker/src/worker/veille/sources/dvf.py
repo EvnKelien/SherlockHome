@@ -94,10 +94,17 @@ async def _collecter(zones: list[ZoneGeo]) -> list[VenteBrute]:
     annee_courante = date.today().year
     annees = [annee_courante, annee_courante - 1]
     ventes: dict[str, VenteBrute] = {}
+    echecs: list[str] = []
     for annee in annees:
         for departement in sorted(_departments(zones)):
             url = f"{DVF_BASE_URL}/{annee}/departements/{departement}.csv.gz"
-            texte = await get_gzip_text(url)
+            # The current year's dataset is only published mid next year; a missing file
+            # means "not out yet", not "no sales" — skip it and keep the other years.
+            try:
+                texte = await get_gzip_text(url)
+            except Exception as exc:  # noqa: BLE001 - one missing file, not the whole source
+                echecs.append(f"{annee}/{departement}: {exc}"[:120])
+                continue
             reader = csv.DictReader(io.StringIO(texte))
             for row in reader:
                 vente = _vente(row)
@@ -105,6 +112,8 @@ async def _collecter(zones: list[ZoneGeo]) -> list[VenteBrute]:
                     continue
                 cle = vente.id_mutation or f"{vente.rue}-{vente.date_mutation}-{vente.prix_eur}"
                 ventes.setdefault(cle, vente)
+    if not ventes and echecs:
+        raise RuntimeError("; ".join(echecs)[:300])
     return list(ventes.values())
 
 
