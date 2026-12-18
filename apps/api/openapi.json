@@ -1,44 +1,40 @@
 {
   "components": {
     "schemas": {
-      "AnnonceLecture": {
+      "Annonce": {
         "properties": {
-          "code_insee": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Code Insee"
+          "active": {
+            "default": true,
+            "title": "Active",
+            "type": "boolean"
           },
-          "derniere_observation": {
-            "format": "date-time",
-            "title": "Derniere Observation",
+          "commune": {
+            "default": "",
+            "title": "Commune",
             "type": "string"
           },
-          "dpe": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Dpe"
+          "date_creation": {
+            "format": "date-time",
+            "title": "Date Creation",
+            "type": "string"
           },
-          "fingerprint": {
-            "title": "Fingerprint",
+          "dernier_vue": {
+            "format": "date",
+            "title": "Dernier Vue",
             "type": "string"
           },
           "id": {
-            "title": "Id",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
           },
-          "lat": {
+          "latitude": {
             "anyOf": [
               {
                 "type": "number"
@@ -47,9 +43,9 @@
                 "type": "null"
               }
             ],
-            "title": "Lat"
+            "title": "Latitude"
           },
-          "lon": {
+          "longitude": {
             "anyOf": [
               {
                 "type": "number"
@@ -58,7 +54,7 @@
                 "type": "null"
               }
             ],
-            "title": "Lon"
+            "title": "Longitude"
           },
           "nb_pieces": {
             "anyOf": [
@@ -71,27 +67,12 @@
             ],
             "title": "Nb Pieces"
           },
-          "premiere_observation": {
-            "format": "date-time",
-            "title": "Premiere Observation",
-            "type": "string"
+          "neuf": {
+            "default": false,
+            "title": "Neuf",
+            "type": "boolean"
           },
-          "prix_eur": {
-            "title": "Prix Eur",
-            "type": "number"
-          },
-          "prix_m2": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Prix M2"
-          },
-          "rue": {
+          "precision_geo": {
             "anyOf": [
               {
                 "type": "string"
@@ -100,18 +81,31 @@
                 "type": "null"
               }
             ],
-            "title": "Rue"
+            "title": "Precision Geo"
           },
-          "sources": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Sources",
-            "type": "array"
-          },
-          "statut": {
-            "title": "Statut",
+          "premiere_vue": {
+            "format": "date",
+            "title": "Premiere Vue",
             "type": "string"
+          },
+          "prix_eur": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prix Eur"
+          },
+          "reference_externe": {
+            "title": "Reference Externe",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "integer"
           },
           "surface_m2": {
             "anyOf": [
@@ -136,102 +130,186 @@
             "title": "Terrain M2"
           },
           "titre": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Titre"
+            "default": "",
+            "title": "Titre",
+            "type": "string"
+          },
+          "type_bien": {
+            "default": "",
+            "title": "Type Bien",
+            "type": "string"
           },
           "url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Url"
-          },
-          "ville": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ville"
-          }
-        },
-        "required": [
-          "id",
-          "fingerprint",
-          "sources",
-          "titre",
-          "surface_m2",
-          "terrain_m2",
-          "nb_pieces",
-          "dpe",
-          "prix_eur",
-          "prix_m2",
-          "rue",
-          "ville",
-          "code_insee",
-          "lat",
-          "lon",
-          "url",
-          "statut",
-          "premiere_observation",
-          "derniere_observation"
-        ],
-        "title": "AnnonceLecture",
-        "type": "object"
-      },
-      "CollecteLancee": {
-        "properties": {
-          "execution_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Execution Id"
-          },
-          "message": {
-            "title": "Message",
+            "title": "Url",
             "type": "string"
           }
         },
         "required": [
-          "execution_id",
-          "message"
+          "source_id",
+          "reference_externe",
+          "url",
+          "premiere_vue",
+          "dernier_vue"
         ],
-        "title": "CollecteLancee",
+        "title": "Annonce",
         "type": "object"
       },
-      "CriteresLecture": {
+      "AnnonceAvecSource": {
         "properties": {
-          "criteres": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "title": "Criteres",
-            "type": "object"
+          "annonce": {
+            "$ref": "#/components/schemas/Annonce"
+          },
+          "source_nom": {
+            "title": "Source Nom",
+            "type": "string"
           }
         },
         "required": [
-          "criteres"
+          "annonce",
+          "source_nom"
         ],
-        "title": "CriteresLecture",
+        "title": "AnnonceAvecSource",
+        "type": "object"
+      },
+      "CollecteLue": {
+        "properties": {
+          "dry_run": {
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "nb_annonces_filtrees": {
+            "title": "Nb Annonces Filtrees",
+            "type": "integer"
+          },
+          "nb_annonces_nouvelles": {
+            "title": "Nb Annonces Nouvelles",
+            "type": "integer"
+          },
+          "nb_annonces_vues": {
+            "title": "Nb Annonces Vues",
+            "type": "integer"
+          },
+          "resume": {
+            "title": "Resume",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "statut": {
+            "title": "Statut",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "started_at",
+          "finished_at",
+          "dry_run",
+          "statut",
+          "nb_annonces_vues",
+          "nb_annonces_nouvelles",
+          "nb_annonces_filtrees",
+          "resume"
+        ],
+        "title": "CollecteLue",
+        "type": "object"
+      },
+      "Critere": {
+        "properties": {
+          "date_modification": {
+            "format": "date-time",
+            "title": "Date Modification",
+            "type": "string"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "neuf_autorise": {
+            "default": false,
+            "title": "Neuf Autorise",
+            "type": "boolean"
+          },
+          "prix_max_eur": {
+            "default": 330000,
+            "title": "Prix Max Eur",
+            "type": "integer"
+          },
+          "surface_min_m2": {
+            "default": 100.0,
+            "title": "Surface Min M2",
+            "type": "number"
+          },
+          "terrain_min_m2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": 200.0,
+            "title": "Terrain Min M2"
+          },
+          "type_bien": {
+            "default": "maison",
+            "title": "Type Bien",
+            "type": "string"
+          }
+        },
+        "title": "Critere",
+        "type": "object"
+      },
+      "DemandeCollecte": {
+        "properties": {
+          "dry_run": {
+            "default": false,
+            "title": "Dry Run",
+            "type": "boolean"
+          }
+        },
+        "title": "DemandeCollecte",
         "type": "object"
       },
       "DependencyStatus": {
@@ -311,34 +389,17 @@
         "title": "HealthResponse",
         "type": "object"
       },
-      "PointIndicateur": {
+      "MoisStats": {
         "properties": {
-          "date_snapshot": {
-            "format": "date",
-            "title": "Date Snapshot",
+          "mois": {
+            "title": "Mois",
             "type": "string"
           },
-          "nb_baisses_prix_7j": {
-            "title": "Nb Baisses Prix 7J",
+          "nb_ventes": {
+            "title": "Nb Ventes",
             "type": "integer"
           },
-          "nb_nouveautes": {
-            "title": "Nb Nouveautes",
-            "type": "integer"
-          },
-          "nb_offres_actives": {
-            "title": "Nb Offres Actives",
-            "type": "integer"
-          },
-          "nb_sorties_7j": {
-            "title": "Nb Sorties 7J",
-            "type": "integer"
-          },
-          "nb_ventes_dvf_12m": {
-            "title": "Nb Ventes Dvf 12M",
-            "type": "integer"
-          },
-          "prix_m2_median_annonces": {
+          "prix_m2_median": {
             "anyOf": [
               {
                 "type": "number"
@@ -347,9 +408,28 @@
                 "type": "null"
               }
             ],
-            "title": "Prix M2 Median Annonces"
+            "title": "Prix M2 Median"
+          }
+        },
+        "required": [
+          "mois",
+          "nb_ventes",
+          "prix_m2_median"
+        ],
+        "title": "MoisStats",
+        "type": "object"
+      },
+      "PointCarte": {
+        "properties": {
+          "commune": {
+            "title": "Commune",
+            "type": "string"
           },
-          "prix_m2_median_dvf": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "latitude": {
             "anyOf": [
               {
                 "type": "number"
@@ -358,7 +438,285 @@
                 "type": "null"
               }
             ],
-            "title": "Prix M2 Median Dvf"
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "nb_pieces": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nb Pieces"
+          },
+          "precision_geo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precision Geo"
+          },
+          "premiere_vue": {
+            "format": "date",
+            "title": "Premiere Vue",
+            "type": "string"
+          },
+          "prix_eur": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prix Eur"
+          },
+          "source_nom": {
+            "title": "Source Nom",
+            "type": "string"
+          },
+          "surface_m2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Surface M2"
+          },
+          "terrain_m2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terrain M2"
+          },
+          "titre": {
+            "title": "Titre",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "titre",
+          "commune",
+          "prix_eur",
+          "surface_m2",
+          "terrain_m2",
+          "nb_pieces",
+          "latitude",
+          "longitude",
+          "precision_geo",
+          "premiere_vue",
+          "url",
+          "source_nom"
+        ],
+        "title": "PointCarte",
+        "type": "object"
+      },
+      "PrixPoint": {
+        "properties": {
+          "date_observation": {
+            "format": "date",
+            "title": "Date Observation",
+            "type": "string"
+          },
+          "prix_eur": {
+            "title": "Prix Eur",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date_observation",
+          "prix_eur"
+        ],
+        "title": "PrixPoint",
+        "type": "object"
+      },
+      "Source": {
+        "properties": {
+          "active": {
+            "default": true,
+            "title": "Active",
+            "type": "boolean"
+          },
+          "date_creation": {
+            "format": "date-time",
+            "title": "Date Creation",
+            "type": "string"
+          },
+          "dernier_etat": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dernier Etat"
+          },
+          "dernier_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dernier Message"
+          },
+          "derniere_collecte": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derniere Collecte"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "scraper": {
+            "title": "Scraper",
+            "type": "string"
+          },
+          "url_recherche": {
+            "title": "Url Recherche",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nom",
+          "scraper",
+          "url_recherche"
+        ],
+        "title": "Source",
+        "type": "object"
+      },
+      "StatsZone": {
+        "properties": {
+          "nb_ventes": {
+            "title": "Nb Ventes",
+            "type": "integer"
+          },
+          "par_mois": {
+            "items": {
+              "$ref": "#/components/schemas/MoisStats"
+            },
+            "title": "Par Mois",
+            "type": "array"
+          },
+          "prix_m2_median": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prix M2 Median"
+          },
+          "prix_m2_moyen": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prix M2 Moyen"
+          },
+          "surface_m2_mediane": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Surface M2 Mediane"
+          }
+        },
+        "required": [
+          "nb_ventes",
+          "prix_m2_median",
+          "prix_m2_moyen",
+          "surface_m2_mediane",
+          "par_mois"
+        ],
+        "title": "StatsZone",
+        "type": "object"
+      },
+      "TauxLu": {
+        "properties": {
+          "date_observation": {
+            "format": "date",
+            "title": "Date Observation",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "taux_15_ans": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taux 15 Ans"
           },
           "taux_20_ans": {
             "anyOf": [
@@ -370,98 +728,27 @@
               }
             ],
             "title": "Taux 20 Ans"
+          },
+          "taux_25_ans": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taux 25 Ans"
           }
         },
         "required": [
-          "date_snapshot",
-          "nb_offres_actives",
-          "nb_nouveautes",
-          "nb_baisses_prix_7j",
-          "nb_sorties_7j",
-          "prix_m2_median_annonces",
-          "prix_m2_median_dvf",
-          "nb_ventes_dvf_12m",
-          "taux_20_ans"
+          "date_observation",
+          "taux_15_ans",
+          "taux_20_ans",
+          "taux_25_ans",
+          "source"
         ],
-        "title": "PointIndicateur",
-        "type": "object"
-      },
-      "SerieZone": {
-        "properties": {
-          "points": {
-            "items": {
-              "$ref": "#/components/schemas/PointIndicateur"
-            },
-            "title": "Points",
-            "type": "array"
-          },
-          "zone_id": {
-            "title": "Zone Id",
-            "type": "integer"
-          },
-          "zone_nom": {
-            "title": "Zone Nom",
-            "type": "string"
-          }
-        },
-        "required": [
-          "zone_id",
-          "zone_nom",
-          "points"
-        ],
-        "title": "SerieZone",
-        "type": "object"
-      },
-      "SyntheseLecture": {
-        "properties": {
-          "created_at": {
-            "title": "Created At",
-            "type": "string"
-          },
-          "date_synthese": {
-            "format": "date",
-            "title": "Date Synthese",
-            "type": "string"
-          },
-          "faits_marquants": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Faits Marquants",
-            "type": "array"
-          },
-          "nb_baisses_prix": {
-            "title": "Nb Baisses Prix",
-            "type": "integer"
-          },
-          "nb_nouveautes": {
-            "title": "Nb Nouveautes",
-            "type": "integer"
-          },
-          "resume_md": {
-            "title": "Resume Md",
-            "type": "string"
-          },
-          "sources_ok": {
-            "title": "Sources Ok",
-            "type": "integer"
-          },
-          "sources_total": {
-            "title": "Sources Total",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "date_synthese",
-          "resume_md",
-          "faits_marquants",
-          "nb_nouveautes",
-          "nb_baisses_prix",
-          "sources_ok",
-          "sources_total",
-          "created_at"
-        ],
-        "title": "SyntheseLecture",
+        "title": "TauxLu",
         "type": "object"
       },
       "ValidationError": {
@@ -504,65 +791,10 @@
         "title": "ValidationError",
         "type": "object"
       },
-      "ZoneCreation": {
-        "properties": {
-          "adresse": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Adresse"
-          },
-          "code_insee": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Code Insee"
-          },
-          "nom": {
-            "maxLength": 100,
-            "minLength": 1,
-            "title": "Nom",
-            "type": "string"
-          },
-          "rayon_km": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0.0,
-                "maximum": 100.0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Rayon Km"
-          },
-          "type_zone": {
-            "pattern": "^(commune|rayon)$",
-            "title": "Type Zone",
-            "type": "string"
-          }
-        },
-        "required": [
-          "nom",
-          "type_zone"
-        ],
-        "title": "ZoneCreation",
-        "type": "object"
-      },
-      "ZoneLecture": {
+      "Zone": {
         "properties": {
           "active": {
+            "default": true,
             "title": "Active",
             "type": "boolean"
           },
@@ -588,11 +820,23 @@
             ],
             "title": "Code Insee"
           },
+          "date_creation": {
+            "format": "date-time",
+            "title": "Date Creation",
+            "type": "string"
+          },
           "id": {
-            "title": "Id",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
           },
-          "lat": {
+          "latitude": {
             "anyOf": [
               {
                 "type": "number"
@@ -601,9 +845,9 @@
                 "type": "null"
               }
             ],
-            "title": "Lat"
+            "title": "Latitude"
           },
-          "lon": {
+          "longitude": {
             "anyOf": [
               {
                 "type": "number"
@@ -612,40 +856,33 @@
                 "type": "null"
               }
             ],
-            "title": "Lon"
+            "title": "Longitude"
           },
           "nom": {
             "title": "Nom",
             "type": "string"
           },
-          "rayon_km": {
+          "rayon_m": {
             "anyOf": [
               {
-                "type": "number"
+                "type": "integer"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Rayon Km"
+            "title": "Rayon M"
           },
           "type_zone": {
+            "default": "commune",
             "title": "Type Zone",
             "type": "string"
           }
         },
         "required": [
-          "id",
-          "nom",
-          "type_zone",
-          "code_insee",
-          "adresse",
-          "lat",
-          "lon",
-          "rayon_km",
-          "active"
+          "nom"
         ],
-        "title": "ZoneLecture",
+        "title": "Zone",
         "type": "object"
       }
     }
@@ -656,6 +893,335 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/annonces": {
+      "get": {
+        "operationId": "annonces_get_annonces",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "commune",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Commune"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AnnonceAvecSource"
+                  },
+                  "title": "Response Annonces Get Annonces",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Annonces",
+        "tags": [
+          "annonces"
+        ]
+      }
+    },
+    "/api/annonces/carte": {
+      "get": {
+        "operationId": "annonces_get_carte",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "commune",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Commune"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PointCarte"
+                  },
+                  "title": "Response Annonces Get Carte",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Carte",
+        "tags": [
+          "annonces"
+        ]
+      }
+    },
+    "/api/annonces/{annonce_id}/prix": {
+      "get": {
+        "operationId": "annonces_get_prix",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "annonce_id",
+            "required": true,
+            "schema": {
+              "title": "Annonce Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PrixPoint"
+                  },
+                  "title": "Response Annonces Get Prix",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Prix",
+        "tags": [
+          "annonces"
+        ]
+      }
+    },
+    "/api/collecte": {
+      "post": {
+        "description": "Start one run of veille_immobiliere on the app's worker deployment.",
+        "operationId": "collecte_post_collecte",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeCollecte"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Collecte Post Collecte",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Collecte",
+        "tags": [
+          "collecte"
+        ]
+      }
+    },
+    "/api/collecte/runs": {
+      "get": {
+        "operationId": "collecte_get_runs",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CollecteLue"
+                  },
+                  "title": "Response Collecte Get Runs",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Runs",
+        "tags": [
+          "collecte"
+        ]
+      }
+    },
+    "/api/criteres": {
+      "get": {
+        "operationId": "criteres_read_critere",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Critere"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read Critere",
+        "tags": [
+          "criteres"
+        ]
+      },
+      "put": {
+        "operationId": "criteres_write_critere",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Critere"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Critere"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Write Critere",
+        "tags": [
+          "criteres"
+        ]
+      }
+    },
     "/api/health": {
       "get": {
         "description": "The app's status and each dependency's: whether Mistral is configured, whether each checked\nservice answers. ``degraded`` when one does not; the response is 200 either way.",
@@ -675,95 +1241,58 @@
         "summary": "Report dependency status; always answers 200"
       }
     },
-    "/api/veille/annonces": {
+    "/api/indicateurs/dvf/stats": {
       "get": {
-        "operationId": "lister_annonces",
+        "description": "The real sales around a point (a disc) or in one commune, over the last months.",
+        "operationId": "indicateurs_get_stats_zone",
         "parameters": [
           {
             "in": "query",
-            "name": "zone_id",
+            "name": "lat",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Zone Id"
-            }
-          },
-          {
-            "in": "query",
-            "name": "statut",
-            "required": false,
-            "schema": {
-              "default": "active",
-              "enum": [
-                "active",
-                "retiree",
-                "toutes"
-              ],
-              "title": "Statut",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "prix_max",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "exclusiveMinimum": 0,
                   "type": "number"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "title": "Prix Max"
+              "title": "Lat"
             }
           },
           {
             "in": "query",
-            "name": "surface_min",
+            "name": "lon",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "exclusiveMinimum": 0,
                   "type": "number"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "title": "Surface Min"
+              "title": "Lon"
             }
           },
           {
             "in": "query",
-            "name": "pieces_min",
+            "name": "rayon_m",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "minimum": 1,
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Pieces Min"
+              "default": 1000,
+              "maximum": 50000,
+              "minimum": 100,
+              "title": "Rayon M",
+              "type": "integer"
             }
           },
           {
             "in": "query",
-            "name": "dpe_exclus",
+            "name": "code_insee",
             "required": false,
             "schema": {
               "anyOf": [
@@ -774,45 +1303,60 @@
                   "type": "null"
                 }
               ],
-              "title": "Dpe Exclus"
+              "title": "Code Insee"
             }
           },
           {
             "in": "query",
-            "name": "depuis_jours",
+            "name": "mois_historique",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "maximum": 365,
-                  "minimum": 1,
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
+              "default": 24,
+              "maximum": 60,
+              "minimum": 1,
+              "title": "Mois Historique",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatsZone"
                 }
-              ],
-              "title": "Depuis Jours"
-            }
+              }
+            },
+            "description": "Successful Response"
           },
-          {
-            "in": "query",
-            "name": "dedup",
-            "required": false,
-            "schema": {
-              "default": true,
-              "title": "Dedup",
-              "type": "boolean"
-            }
-          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Stats Zone",
+        "tags": [
+          "indicateurs"
+        ]
+      }
+    },
+    "/api/indicateurs/taux": {
+      "get": {
+        "operationId": "indicateurs_get_taux",
+        "parameters": [
           {
             "in": "query",
             "name": "limit",
             "required": false,
             "schema": {
-              "default": 300,
-              "maximum": 1000,
-              "minimum": 1,
+              "default": 365,
               "title": "Limit",
               "type": "integer"
             }
@@ -824,9 +1368,9 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/AnnonceLecture"
+                    "$ref": "#/components/schemas/TauxLu"
                   },
-                  "title": "Response Lister Annonces",
+                  "title": "Response Indicateurs Get Taux",
                   "type": "array"
                 }
               }
@@ -844,196 +1388,86 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Lister Annonces",
-        "tags": [
-          "annonces"
-        ]
-      }
-    },
-    "/api/veille/collecte": {
-      "post": {
-        "operationId": "lancer_collecte",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "dry_run",
-            "required": false,
-            "schema": {
-              "default": false,
-              "title": "Dry Run",
-              "type": "boolean"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CollecteLancee"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Lancer Collecte",
-        "tags": [
-          "collecte"
-        ]
-      }
-    },
-    "/api/veille/criteres": {
-      "get": {
-        "operationId": "lire_criteres",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CriteresLecture"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Lire Criteres",
-        "tags": [
-          "criteres"
-        ]
-      },
-      "put": {
-        "operationId": "ecrire_criteres",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CriteresLecture"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CriteresLecture"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Ecrire Criteres",
-        "tags": [
-          "criteres"
-        ]
-      }
-    },
-    "/api/veille/indicateurs": {
-      "get": {
-        "operationId": "series_indicateurs",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "jours",
-            "required": false,
-            "schema": {
-              "default": 90,
-              "maximum": 730,
-              "minimum": 7,
-              "title": "Jours",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/SerieZone"
-                  },
-                  "title": "Response Series Indicateurs",
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Series Indicateurs",
+        "summary": "Get Taux",
         "tags": [
           "indicateurs"
         ]
       }
     },
-    "/api/veille/synthese": {
+    "/api/sources": {
       "get": {
-        "operationId": "derniere_synthese",
+        "operationId": "sources_get_sources",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SyntheseLecture"
+                  "items": {
+                    "$ref": "#/components/schemas/Source"
+                  },
+                  "title": "Response Sources Get Sources",
+                  "type": "array"
                 }
               }
             },
             "description": "Successful Response"
           }
         },
-        "summary": "Derniere Synthese",
+        "summary": "Get Sources",
         "tags": [
-          "synthese"
+          "sources"
+        ]
+      },
+      "post": {
+        "operationId": "sources_post_source",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Source"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Source"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Source",
+        "tags": [
+          "sources"
         ]
       }
     },
-    "/api/veille/synthese/historique": {
-      "get": {
-        "operationId": "historique_syntheses",
+    "/api/sources/{source_id}": {
+      "delete": {
+        "operationId": "sources_remove_source",
         "parameters": [
           {
-            "in": "query",
-            "name": "jours",
-            "required": false,
+            "in": "path",
+            "name": "source_id",
+            "required": true,
             "schema": {
-              "default": 30,
-              "title": "Jours",
+              "title": "Source Id",
               "type": "integer"
             }
           }
@@ -1043,11 +1477,9 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/SyntheseLecture"
-                  },
-                  "title": "Response Historique Syntheses",
-                  "type": "array"
+                  "additionalProperties": true,
+                  "title": "Response Sources Remove Source",
+                  "type": "object"
                 }
               }
             },
@@ -1064,54 +1496,40 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Historique Syntheses",
+        "summary": "Remove Source",
         "tags": [
-          "synthese"
-        ]
-      }
-    },
-    "/api/veille/zones": {
-      "get": {
-        "operationId": "lister_zones",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/ZoneLecture"
-                  },
-                  "title": "Response Lister Zones",
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Lister Zones",
-        "tags": [
-          "zones"
+          "sources"
         ]
       },
-      "post": {
-        "operationId": "creer_zone",
+      "patch": {
+        "operationId": "sources_patch_source",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "title": "Source Id",
+              "type": "integer"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ZoneCreation"
+                "$ref": "#/components/schemas/Source"
               }
             }
           },
           "required": true
         },
         "responses": {
-          "201": {
+          "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ZoneLecture"
+                  "$ref": "#/components/schemas/Source"
                 }
               }
             },
@@ -1128,15 +1546,79 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Creer Zone",
+        "summary": "Patch Source",
+        "tags": [
+          "sources"
+        ]
+      }
+    },
+    "/api/zones": {
+      "get": {
+        "operationId": "zones_get_zones",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Zone"
+                  },
+                  "title": "Response Zones Get Zones",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Zones",
+        "tags": [
+          "zones"
+        ]
+      },
+      "post": {
+        "operationId": "zones_post_zone",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Zone"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Zone"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Zone",
         "tags": [
           "zones"
         ]
       }
     },
-    "/api/veille/zones/{zone_id}": {
+    "/api/zones/{zone_id}": {
       "delete": {
-        "operationId": "supprimer_zone",
+        "operationId": "zones_remove_zone",
         "parameters": [
           {
             "in": "path",
@@ -1149,7 +1631,16 @@
           }
         ],
         "responses": {
-          "204": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Zones Remove Zone",
+                  "type": "object"
+                }
+              }
+            },
             "description": "Successful Response"
           },
           "422": {
@@ -1163,7 +1654,57 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Supprimer Zone",
+        "summary": "Remove Zone",
+        "tags": [
+          "zones"
+        ]
+      },
+      "put": {
+        "operationId": "zones_put_zone",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "zone_id",
+            "required": true,
+            "schema": {
+              "title": "Zone Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Zone"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Zone"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Zone",
         "tags": [
           "zones"
         ]
