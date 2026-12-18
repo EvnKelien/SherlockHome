@@ -39,6 +39,17 @@ async def get_text(
         return response.text
 
 
+async def get_text_lenient(url: str, *, params: dict | None = None) -> str:
+    """GET and decode with a latin-1 fallback: some agency sites lie about their charset."""
+    async with await client() as http:
+        response = await http.get(url, params=params)
+        response.raise_for_status()
+        try:
+            return response.content.decode("utf-8")
+        except UnicodeDecodeError:
+            return response.content.decode("latin-1")
+
+
 async def get_gzip_text(url: str) -> str:
     """Download a gzipped file and return its decompressed text, whatever the transfer encoding."""
     import gzip

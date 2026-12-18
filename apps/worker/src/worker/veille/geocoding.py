@@ -24,9 +24,12 @@ def _feature_to_adresse(feature: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
-async def geocode(query: str) -> dict[str, Any] | None:
+async def geocode(query: str, *, type: str | None = None) -> dict[str, Any] | None:
     """Geocode a free-form French address or commune; None when the BAN has no match."""
-    data = await get_json(BAN_SEARCH_URL, params={"q": query, "limit": 1, "autocomplete": "0"})
+    params: dict[str, Any] = {"q": query, "limit": 1, "autocomplete": "0"}
+    if type:
+        params["type"] = type
+    data = await get_json(BAN_SEARCH_URL, params=params)
     features = data.get("features") or []
     if not features:
         return None
