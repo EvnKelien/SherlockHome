@@ -74,6 +74,26 @@ async def geocoder_annonces(annonces: list[AnnonceBrute]) -> list[AnnonceBrute]:
     return annonces
 
 
+async def enregistrer_etats_sources(lignes: list[dict[str, Any]]) -> None:
+    """One row per source per run: the dashboard's who-answered-and-who-failed table."""
+    from datetime import UTC as _UTC, datetime as _datetime
+
+    from db.models.etat_source import EtatSource
+
+    maintenant = _datetime.now(_UTC)
+    async with get_session_maker()() as session:
+        for ligne in lignes:
+            session.add(
+                EtatSource(
+                    date_collecte=maintenant.date(),
+                    source=str(ligne["source"]),
+                    nb_annonces=int(ligne.get("nb_annonces") or 0),
+                    erreur=ligne.get("erreur"),
+                )
+            )
+        await session.commit()
+
+
 async def integrer_annonces(collectes: list[ResultatCollecte]) -> ResumeIntegration:
     resume = ResumeIntegration(sources_total=len(collectes))
     maintenant = datetime.now(UTC)

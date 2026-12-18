@@ -313,6 +313,32 @@ export type SerieZone = {
 };
 
 /**
+ * SourceLecture
+ */
+export type SourceLecture = {
+    /**
+     * Date Collecte
+     */
+    date_collecte: string;
+    /**
+     * Erreur
+     */
+    erreur: string | null;
+    /**
+     * Nb Actives
+     */
+    nb_actives: number;
+    /**
+     * Nb Annonces
+     */
+    nb_annonces: number;
+    /**
+     * Source
+     */
+    source: string;
+};
+
+/**
  * SyntheseLecture
  */
 export type SyntheseLecture = {
@@ -788,6 +814,24 @@ export type SeriesIndicateursResponses = {
 };
 
 export type SeriesIndicateursResponse = SeriesIndicateursResponses[keyof SeriesIndicateursResponses];
+
+export type ListerSourcesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/veille/sources';
+};
+
+export type ListerSourcesResponses = {
+    /**
+     * Response Lister Sources
+     *
+     * Successful Response
+     */
+    200: Array<SourceLecture>;
+};
+
+export type ListerSourcesResponse = ListerSourcesResponses[keyof ListerSourcesResponses];
 
 export type DerniereSyntheseData = {
     body?: never;

@@ -1,17 +1,18 @@
 """Local Angers agencies: their engines render listings server-side, so plain HTML is enough.
 
-Three engines cover the agencies found in Angers — GLI/office2 (La Réussite, Côté
-Immobilier, Laurendeau), La Boîte Immo (La Maison Angevine) and Etoile Immobilière's
-own stack. Antoine Immobilier (JS-only), Delanjou (no listing links) and Nestenn
-(broken) stay out. Only existing houses are kept: new-build sections (`neuf`,
-`programme`, `vefa`) are rejected, and a listing is kept only when its city
-(BAN-geocoded, one call per distinct city per run) falls inside a watched zone.
+Five agencies over four engines — GLI/office2 (La Réussite, Côté Immobilier, Laurendeau),
+La Boîte Immo (La Maison Angevine), Etoile Immobilière's own stack and the WordPress theme
+behind La Visite. Antoine Immobilier (JS-only), Delanjou (no listing links) and Nestenn
+(broken) stay out. Only existing houses are kept: new-build sections (`neuf`, `programme`,
+`vefa`) are rejected, and a listing is kept only when its city (BAN-geocoded, one call per
+distinct city per run) falls inside a watched zone. The city comes from the listing URL
+slug wherever the engine puts one there — card text can bleed across cards.
 """
 
 import re
 from dataclasses import dataclass
 from typing import Any
-from urllib.parse import urljoin
+from urllib.parse import urljoin, quote
 
 from worker.veille.domain import AnnonceBrute, ResultatCollecte
 from worker.veille.http import get_text_lenient
@@ -19,7 +20,7 @@ from worker.veille.sources._commun import collecte_protégée
 from worker.veille.zone_geo import ZoneGeo
 
 NEUF = re.compile(r"(?:^|/|-)(?:neuf|programme|vefa)(?:/|-|\.|$)", re.IGNORECASE)
-VILLE_CP = re.compile(r"([A-ZÀ-Þ][\w'\- ]+?)\s*\(\d{5}\)")
+FENETRE_MAX = 4000
 
 
 @dataclass(frozen=True)
@@ -35,17 +36,13 @@ AGENCES = (
     Agence("laurendeau-immobilier", "gli", "https://www.laurendeauimmobilier.fr/annonces/transaction/Vente-Maison.html"),
     Agence("la-maison-angevine", "boite-immo", "https://www.lamaisonangevine.com/vente/maisons-villas/1"),
     Agence("etoile-immobiliere", "etoile", "https://www.etoile-immobiliere.fr/vente/1"),
+    Agence("la-visite", "welko", "https://www.lavisite.immo/nos-biens-achat-vente-location-gestion-locative/"),
 )
 
 
 def _texte(fragment: str) -> str:
-    """Readable text out of an HTML fragment: entities (incl. narrow nbsp) and tags out."""
-    import html as html_module
-
-    fragment = fragment.replace("&#8239;", " ").replace("&nbsp;", " ")
-    fragment = html_module.unescape(fragment)
-    fragment = re.sub(r"<[^>]+>", " ", fragment)
-    return re.sub(r"\s+", " ", fragment).strip()
+    texte = re.sub(r"<[^>]+>", " ", fragment)
+    return re.sub(r"\s+", " ", texte).strip()
 
 
 def _nombre(texte: str | None) -> float | None:
@@ -58,43 +55,23 @@ def _nombre(texte: str | None) -> float | None:
         return None
 
 
-def _ville(texte: str) -> str | None:
-    """The city sits after the last 'Voir le bien' marker, away from the badge words."""
-    segment = re.split(r"voir le bien", texte, flags=re.IGNORECASE)[-1]
-    match = VILLE_CP.search(segment) or VILLE_CP.search(texte)
-    if not match:
-        return None
-    return match.group(1).strip()
+def _ville_du_slug(ville: str) -> str:
+    """`1-angers` -> `angers`: URL slugs never bleed across cards, unlike card text."""
+    return re.sub(r"^\d+-", "", ville).strip()
 
 
-def _fenetres(html: str, motif: re.Pattern[str]) -> list[tuple[re.Match[str], str]]:
+def _fenetres(html: str, motif: re.Pattern[str], *, groupe_id: int = 1) -> list[tuple[re.Match[str], str]]:
     """Slice the page into per-listing windows: one match to the next distinct match."""
     matches = list(motif.finditer(html))
     fenetres: list[tuple[re.Match[str], str]] = []
     vues: set[str] = set()
     for index, match in enumerate(matches):
-        if match.group(1) in vues:
+        if match.group(groupe_id) in vues:
             continue
-        vues.add(match.group(1))
-        fin = matches[index + 1].start() if index + 1 < len(matches) else match.end() + 6000
-        fenetres.append((match, html[match.end() : fin]))
+        vues.add(match.group(groupe_id))
+        fin = matches[index + 1].start() if index + 1 < len(matches) else match.end() + FENETRE_MAX
+        fenetres.append((match, html[match.end() : min(fin, match.end() + FENETRE_MAX)]))
     return fenetres
-
-
-def _blocs_avant(html: str, motif: re.Pattern[str]) -> dict[str, str]:
-    """Map each listing id to the HTML chunk rendered just before its link.
-
-    La Boîte Immo puts the city/pieces/surface strip ahead of the card's link, so
-    the strip belongs to the card it introduces, not to the previous one.
-    """
-    matches = list(motif.finditer(html))
-    blocs: dict[str, str] = {}
-    for index, match in enumerate(matches):
-        if match.group(2) in blocs:
-            continue
-        debut = matches[index - 1].end() if index > 0 else max(0, match.start() - 1200)
-        blocs[match.group(2)] = html[debut : match.start()]
-    return blocs
 
 
 def _annonces_gli(html: str, base_url: str) -> list[AnnonceBrute]:
@@ -107,7 +84,6 @@ def _annonces_gli(html: str, base_url: str) -> list[AnnonceBrute]:
         prix = float(data_prix.group(1)) if data_prix else None
         if not prix:
             continue
-        texte = _texte(fenetre)
         nom = re.search(r'class="product-name ellipsis">\s*<span>(.*?)</span>', fenetre, re.DOTALL)
         ville = re.search(r'class="product-name ellipsis".*?<span>,\s*</span>\s*<span>(.*?)</span>', fenetre, re.DOTALL)
         pieces = re.search(r'data-list__item--NbPiece.*?--value">\s*(\d+)', fenetre, re.DOTALL)
@@ -129,9 +105,8 @@ def _annonces_gli(html: str, base_url: str) -> list[AnnonceBrute]:
 
 
 def _annonces_boite_immo(html: str, base_url: str) -> list[AnnonceBrute]:
-    motif = re.compile(r'href="(/vente/[\w-]+/[\w-]+/1-maison/[\w-]+/(\d+)-[\w-]+/)"')
+    motif = re.compile(r'href="(/vente/[\w-]+/([\w-]+)/1-maison/[\w-]+/(\d+)-[\w-]+/)"')
     annonces: list[AnnonceBrute] = []
-    avant = _blocs_avant(html, motif)
     for match, fenetre in _fenetres(html, motif):
         if NEUF.search(match.group(1)):
             continue
@@ -140,20 +115,19 @@ def _annonces_boite_immo(html: str, base_url: str) -> list[AnnonceBrute]:
         prix = _nombre(prix_match.group(1)) if prix_match else None
         if not prix:
             continue
-        affiche = _texte(avant.get(match.group(2), ""))
-        pieces = re.search(r"(\d+)\s*pi[èe]ces?", affiche)
-        surface = re.search(r"(\d+(?:[.,]\d+)?)\s*m[²2]?", affiche[pieces.end() :]) if pieces else None
+        pieces = re.search(r"(\d+)\s*pi[èe]ces?", texte)
+        surface = re.search(r"(\d+(?:[.,]\d+)?)\s*m[²2]?", texte[pieces.end() :]) if pieces else None
         titre_match = re.search(r'link-bloc">\s*(.*?)\s*</a>', fenetre, re.DOTALL)
         annonces.append(
             AnnonceBrute(
                 source="agence",
-                id_source=f"mav-{match.group(2)}",
+                id_source=f"mav-{match.group(3)}",
                 titre=_texte(titre_match.group(1)) or None,
                 type_bien="maison",
                 surface_m2=_nombre(surface.group(1)) if surface else None,
                 nb_pieces=int(pieces.group(1)) if pieces else None,
                 prix_eur=prix,
-                ville=_ville(affiche),
+                ville=_ville_du_slug(match.group(2)).replace("-", " "),
                 url=urljoin(base_url, match.group(1)),
             )
         )
@@ -161,7 +135,7 @@ def _annonces_boite_immo(html: str, base_url: str) -> list[AnnonceBrute]:
 
 
 def _annonces_etoile(html: str, base_url: str) -> list[AnnonceBrute]:
-    motif = re.compile(r'href="(/vente/\d+-[\w-]+/maison/[\w-]+/(\d+)-[\w-]+/)"')
+    motif = re.compile(r'href="(/vente/\d+-([\w-]+)/maison/[\w-]+/(\d+)-[\w-]+/)"')
     annonces: list[AnnonceBrute] = []
     for match, fenetre in _fenetres(html, motif):
         if NEUF.search(match.group(1)):
@@ -172,20 +146,56 @@ def _annonces_etoile(html: str, base_url: str) -> list[AnnonceBrute]:
         if not prix:
             continue
         surface = (
-            re.search(r"(\d+(?:[.,]\d+)?)\s*m[²2]?\s*(?:-|–)\s*$", texte[: prix_match.start()]) or re.search(r"(\d+(?:[.,]\d+)?)\s*m[²2]?", texte[prix_match.start() :][:40])
+            re.search(r"(\d+(?:[.,]\d+)?)\s*m[²2]?\s*(?:-|–)\s*$", texte[: prix_match.start()])
+            or re.search(r"(\d+(?:[.,]\d+)?)\s*m[²2]?", texte[prix_match.start() :][:40])
         ) if prix_match else None
         pieces = re.search(r"/t(\d+)/", match.group(1))
         annonces.append(
             AnnonceBrute(
                 source="agence",
-                id_source=f"etoile-{match.group(2)}",
+                id_source=f"etoile-{match.group(3)}",
                 titre=match.group(1).rstrip("/").rsplit("/", 1)[-1].split("-", 1)[-1].replace("-", " "),
                 type_bien="maison",
                 surface_m2=_nombre(surface.group(1)) if surface else None,
                 nb_pieces=int(pieces.group(1)) if pieces else None,
                 prix_eur=prix,
-                ville=_ville(texte),
+                ville=_ville_du_slug(match.group(2)).replace("-", " "),
                 url=urljoin(base_url, match.group(1)),
+            )
+        )
+    return annonces
+
+
+def _annonces_welko(html: str, base_url: str, ville_forcee: str | None = None) -> list[AnnonceBrute]:
+    """La Visite (theme Welko): `card_estate` anchors, type and deal in badge labels."""
+    motif = re.compile(r'class="card_estate" href="(https://www\.lavisite\.immo/bien/[^"]+)"')
+    annonces: list[AnnonceBrute] = []
+    for match, fenetre in _fenetres(html, motif):
+        if 'label bg-blue">Achat<' not in fenetre or 'label bg-ocre">Maison<' not in fenetre:
+            continue
+        if NEUF.search(fenetre[:400]):
+            continue
+        texte = _texte(fenetre)
+        prix_match = re.search(r"(\d[\d\s]{2,12})\s*€", texte)
+        prix = _nombre(prix_match.group(1)) if prix_match else None
+        if not prix:
+            continue
+        pieces = re.search(r"(\d+)\s*Pi[èe]ce\(s\)", texte)
+        surface = re.search(r"(\d+(?:[.,]\d+)?)\s*m²", texte)
+        titre = re.search(r'<h3 class="title[^"]*">(.*?)</h3>', fenetre, re.DOTALL)
+        ville = re.search(r"<address[^>]*>(.*?)</address>", fenetre, re.DOTALL)
+        identifiant = match.group(1).rstrip("/").rsplit("/", 1)[-1]
+        annonces.append(
+            AnnonceBrute(
+                source="agence",
+                id_source=f"visite-{identifiant}",
+                titre=_texte(titre.group(1)) or None,
+                type_bien="maison",
+                surface_m2=_nombre(surface.group(1)) if surface else None,
+                nb_pieces=int(pieces.group(1)) if pieces else None,
+                prix_eur=prix,
+                ville=_texte(ville.group(1)) or ville_forcee,
+                url=match.group(1),
             )
         )
     return annonces
@@ -202,6 +212,37 @@ PAGE_SUIVANTE = {
     "boite-immo": lambda url, page: re.sub(r"/maisons-villas/\d+/?$", f"/maisons-villas/{page}/", url),
     "etoile": lambda url, page: re.sub(r"/vente/\d+/?$", f"/vente/{page}/", url),
 }
+
+WELKO_VILLES_MAX = 30
+WELKO_PAGES_MAX = 6
+
+
+def _villes_welko(html: str) -> list[str]:
+    """The site's own city filter links, a ready-made list of the towns they sell in."""
+    villes = list(dict.fromkeys(re.findall(r"f_where=([^&\"']+)", html)))
+    return villes[:WELKO_VILLES_MAX]
+
+
+async def _collecter_welko(agence: Agence, zones: list[ZoneGeo]) -> list[AnnonceBrute]:
+    base = await get_text_lenient(agence.url)
+    annonces: dict[str, AnnonceBrute] = {}
+    for ville in _villes_welko(base):
+        from urllib.parse import unquote
+
+        nom_ville = unquote(ville)
+        for page in range(1, WELKO_PAGES_MAX + 1):
+            suffix = f"?f_where={quote(nom_ville)}" if page == 1 else f"/page/{page}/?f_where={quote(nom_ville)}"
+            html = await get_text_lenient(f"{agence.url}{'' if page == 1 else ''}{suffix}")
+            trouvees = _annonces_welko(html, agence.url, ville_forcee=nom_ville)
+            nouveaux = 0
+            for annonce in trouvees:
+                annonce.source = agence.nom
+                if annonce.id_source not in annonces:
+                    annonces[annonce.id_source] = annonce
+                    nouveaux += 1
+            if nouveaux == 0:
+                break
+    return list(annonces.values())
 
 
 async def _villes_geo(annonces: list[AnnonceBrute]) -> dict[str, dict[str, Any]]:
@@ -270,12 +311,14 @@ def _remplir(annonce: AnnonceBrute, geo: dict[str, Any]) -> None:
     annonce.ville = geo.get("ville") or annonce.ville
 
 
-async def _collecter(zones: list[ZoneGeo]) -> list[AnnonceBrute]:
+async def _collecter_agence(agence: Agence, zones: list[ZoneGeo]) -> list[AnnonceBrute]:
     if not zones:
         return []
-    annonces: dict[str, AnnonceBrute] = {}
-    for agence in AGENCES:
+    if agence.moteur == "welko":
+        annonces = await _collecter_welko(agence, zones)
+    else:
         parseur = MOTEURS[agence.moteur]
+        annonces_dict: dict[str, AnnonceBrute] = {}
         for page in range(1, 3):
             url_page = PAGE_SUIVANTE[agence.moteur](agence.url, page) if page > 1 else agence.url
             html = await get_text_lenient(url_page)
@@ -283,16 +326,26 @@ async def _collecter(zones: list[ZoneGeo]) -> list[AnnonceBrute]:
             nouveaux = 0
             for annonce in trouvees:
                 annonce.source = agence.nom
-                if annonce.id_source not in annonces:
-                    annonces[annonce.id_source] = annonce
+                if annonce.id_source not in annonces_dict:
+                    annonces_dict[annonce.id_source] = annonce
                     nouveaux += 1
             if page == 1 and not trouvees:
                 break
             if page > 1 and nouveaux == 0:
                 break
-    geos = await _villes_geo(list(annonces.values()))
-    return [annonce for annonce in annonces.values() if _localiser(annonce, zones, geos)]
+        annonces = list(annonces_dict.values())
+    geos = await _villes_geo(annonces)
+    return [annonce for annonce in annonces if _localiser(annonce, zones, geos)]
 
 
-async def collecter_agences(zones: list[ZoneGeo]) -> ResultatCollecte:
-    return await collecte_protégée("agences", lambda: _collecter(zones))
+async def collecter_agences(zones: list[ZoneGeo]) -> list[ResultatCollecte]:
+    """One result per agency, so the dashboard shows exactly who answered and who failed."""
+
+    async def collecte(nom: str) -> list[AnnonceBrute]:
+        agence = next(a for a in AGENCES if a.nom == nom)
+        return await _collecter_agence(agence, zones)
+
+    return [
+        await collecte_protégée(agence.nom, lambda nom=agence.nom: collecte(nom))
+        for agence in AGENCES
+    ]

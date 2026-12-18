@@ -102,15 +102,15 @@ export const CarteAnnonces = ({ annonces, ventes = [], zones }: Props) => {
         }
         L.circleMarker([vente.lat, vente.lon], {
           radius: 6,
-          color: "#059669",
-          fillColor: "#059669",
-          fillOpacity: 0.75,
+          color: "#6b7280",
+          fillColor: "#10b981",
+          fillOpacity: 0.55,
         })
           .addTo(map)
           .bindPopup(
             `<strong>${vente.prix_eur.toLocaleString("fr-FR")} €</strong>` +
               (vente.prix_m2 ? ` · ${vente.prix_m2} €/m²` : "") +
-              `<br>Vente réelle ${vente.date_mutation}<br>` +
+              `<br>Vente réelle (notaire) du ${vente.date_mutation}<br>` +
               `${vente.surface_batie_m2 ?? "?"} m² · ${vente.ville ?? "?"}`
           );
         bornes.push([vente.lat, vente.lon]);
@@ -123,11 +123,23 @@ export const CarteAnnonces = ({ annonces, ventes = [], zones }: Props) => {
   }, [pret, annonces, ventes, zones]);
 
   return (
-    <div
-      ref={conteneur}
-      className="h-[420px] w-full rounded-lg border border-neutral-200"
-      aria-label="Carte des annonces"
-    />
+    <div className="relative">
+      <div
+        ref={conteneur}
+        className="h-[420px] w-full rounded-lg border border-neutral-200"
+        aria-label="Carte des annonces"
+      />
+      <div className="absolute bottom-3 left-3 z-[500] rounded-md bg-white/95 px-3 py-2 text-xs shadow">
+        <p className="flex items-center gap-2">
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-blue-600" />
+          Annonce en cours (prix demandé)
+        </p>
+        <p className="flex items-center gap-2">
+          <span className="inline-block h-2.5 w-2.5 rounded-full border border-neutral-500 bg-emerald-500/60" />
+          Vente passée (prix réellement payé, notaire)
+        </p>
+      </div>
+    </div>
   );
 };
 

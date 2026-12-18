@@ -17,6 +17,7 @@ import {
   indicateursQuery,
   lancerCollecteMutation,
   ouvrirAccesMutation,
+  sourcesQuery,
   supprimerZoneMutation,
   syntheseQuery,
   ventesQuery,
@@ -579,6 +580,77 @@ const Criteres = () => {
   );
 };
 
+const SOURCES_LIBELLES: Record<string, string> = {
+  seloger: "SeLoger (portail)",
+  leboncoin: "Leboncoin (portail)",
+  pap: "PAP (portail)",
+  bienici: "Bien'ici (portail)",
+  orpi: "Orpi (réseau d'agences)",
+  "la-reussite-immo": "La Réussite Immo (agence)",
+  "cote-immobilier": "Côté Immobilier (agence)",
+  "laurendeau-immobilier": "Laurendeau Immobilier (agence)",
+  "la-maison-angevine": "La Maison Angevine (agence)",
+  "etoile-immobiliere": "Etoile Immobilière (agence)",
+  "la-visite": "La Visite (agence)",
+  dvf: "Ventes réelles notaire (DVF)",
+};
+
+const Sources = () => {
+  const { data: sources = [] } = useQuery(sourcesQuery);
+
+  if (sources.length === 0) {
+    return (
+      <p className="text-sm text-neutral-500">
+        Pas encore d'état des sources : lancez une collecte.
+      </p>
+    );
+  }
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b border-neutral-200 text-left text-xs text-neutral-500">
+            <th className="py-2 pr-3">Source</th>
+            <th className="py-2 pr-3">État</th>
+            <th className="py-2 pr-3">Collectées</th>
+            <th className="py-2 pr-3">Actives</th>
+            <th className="py-2 pr-3">Détail</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sources.map((source) => (
+            <tr key={source.source} className="border-b border-neutral-100">
+              <td className="py-2 pr-3 font-medium">
+                {SOURCES_LIBELLES[source.source] ?? source.source}
+              </td>
+              <td className="py-2 pr-3">
+                {source.erreur ? (
+                  <span className="rounded bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+                    échec
+                  </span>
+                ) : source.nb_annonces > 0 ? (
+                  <span className="rounded bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">
+                    ok
+                  </span>
+                ) : (
+                  <span className="rounded bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-600">
+                    rien à signaler
+                  </span>
+                )}
+              </td>
+              <td className="py-2 pr-3">{source.nb_annonces}</td>
+              <td className="py-2 pr-3">{source.nb_actives}</td>
+              <td className="py-2 pr-3 text-xs text-neutral-500">
+                {source.erreur ? source.erreur.slice(0, 120) : `collecte du ${source.date_collecte}`}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
 const Collecte = () => {
   const queryClient = useQueryClient();
   const lancer = useMutation(lancerCollecteMutation());
@@ -698,6 +770,9 @@ const Dashboard = () => {
       </Card>
       <Card titre="Ventes réelles (notaire / DVF)">
         <Ventes />
+      </Card>
+      <Card titre="Sources de veille">
+        <Sources />
       </Card>
       <Card titre="Suivi du marché">
         <Historique />

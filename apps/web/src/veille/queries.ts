@@ -17,6 +17,7 @@ import {
 import {
   historiquePrixAnnonce,
   lireAcces,
+  listerSources,
   listerVentes,
   ouvrirAcces,
 } from "@/api/generated";
@@ -132,3 +133,9 @@ export const ouvrirAccesMutation = () =>
     mutationFn: (code: string) =>
       ouvrirAcces({ body: { code }, throwOnError: true }).then(unwrap),
   });
+
+export const sourcesQuery = queryOptions({
+  queryKey: ["veille", "sources"],
+  queryFn: () => listerSources({ throwOnError: true }).then(unwrap),
+  refetchInterval: 5 * 60 * 1000,
+});

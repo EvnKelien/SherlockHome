@@ -563,6 +563,46 @@
         "title": "SerieZone",
         "type": "object"
       },
+      "SourceLecture": {
+        "properties": {
+          "date_collecte": {
+            "title": "Date Collecte",
+            "type": "string"
+          },
+          "erreur": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erreur"
+          },
+          "nb_actives": {
+            "title": "Nb Actives",
+            "type": "integer"
+          },
+          "nb_annonces": {
+            "title": "Nb Annonces",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "date_collecte",
+          "nb_annonces",
+          "erreur",
+          "nb_actives"
+        ],
+        "title": "SourceLecture",
+        "type": "object"
+      },
       "SyntheseLecture": {
         "properties": {
           "created_at": {
@@ -1446,6 +1486,31 @@
         "summary": "Series Indicateurs",
         "tags": [
           "indicateurs"
+        ]
+      }
+    },
+    "/api/veille/sources": {
+      "get": {
+        "operationId": "lister_sources",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SourceLecture"
+                  },
+                  "title": "Response Lister Sources",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Lister Sources",
+        "tags": [
+          "sources"
         ]
       }
     },

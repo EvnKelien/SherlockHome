@@ -145,6 +145,17 @@ async def integrer_dvf(ventes_dvf: ResultatDvf) -> ResumeDvf:
 
 
 @workflows.activity(
+    name="veille-enregistrer_etats_sources",
+    start_to_close_timeout=timedelta(minutes=5),
+    retry_policy_max_attempts=1,
+)
+async def enregistrer_etats(lignes: list[dict[str, str | int | None]]) -> None:
+    from worker.veille.store import enregistrer_etats_sources
+
+    await enregistrer_etats_sources(lignes)
+
+
+@workflows.activity(
     name="veille-calculer_stats",
     start_to_close_timeout=timedelta(minutes=5),
 )
@@ -256,6 +267,13 @@ class VeilleImmobiliere:
         resume = await integrer_annonces(collectes)
         ventes_dvf = await collecter_dvf(zones)
         resume_dvf = await integrer_dvf(ventes_dvf)
+        await enregistrer_etats(
+            [
+                {"source": collecte.source, "nb_annonces": len(collecte.annonces), "erreur": collecte.erreur}
+                for collecte in collectes
+            ]
+            + [{"source": "dvf", "nb_annonces": len(ventes_dvf.ventes), "erreur": ventes_dvf.erreur}]
+        )
         stats = await calculer_stats(zones, resume)
         taux = await collecter_taux()
         await enregistrer_indicateurs(stats, taux)

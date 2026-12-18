@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreerZoneData, CreerZoneErrors, CreerZoneResponses, DerniereSyntheseData, DerniereSyntheseResponses, EcrireCriteresData, EcrireCriteresErrors, EcrireCriteresResponses, HealthData, HealthResponses, HistoriquePrixAnnonceData, HistoriquePrixAnnonceErrors, HistoriquePrixAnnonceResponses, HistoriqueSynthesesData, HistoriqueSynthesesErrors, HistoriqueSynthesesResponses, ImporterAnnoncesData, ImporterAnnoncesErrors, ImporterAnnoncesResponses, LancerCollecteData, LancerCollecteErrors, LancerCollecteResponses, LireAccesData, LireAccesResponses, LireCriteresData, LireCriteresResponses, ListerAnnoncesData, ListerAnnoncesErrors, ListerAnnoncesResponses, ListerVentesData, ListerVentesErrors, ListerVentesResponses, ListerZonesData, ListerZonesResponses, OuvrirAccesData, OuvrirAccesErrors, OuvrirAccesResponses, SeriesIndicateursData, SeriesIndicateursErrors, SeriesIndicateursResponses, SupprimerZoneData, SupprimerZoneErrors, SupprimerZoneResponses } from './types.gen';
+import type { CreerZoneData, CreerZoneErrors, CreerZoneResponses, DerniereSyntheseData, DerniereSyntheseResponses, EcrireCriteresData, EcrireCriteresErrors, EcrireCriteresResponses, HealthData, HealthResponses, HistoriquePrixAnnonceData, HistoriquePrixAnnonceErrors, HistoriquePrixAnnonceResponses, HistoriqueSynthesesData, HistoriqueSynthesesErrors, HistoriqueSynthesesResponses, ImporterAnnoncesData, ImporterAnnoncesErrors, ImporterAnnoncesResponses, LancerCollecteData, LancerCollecteErrors, LancerCollecteResponses, LireAccesData, LireAccesResponses, LireCriteresData, LireCriteresResponses, ListerAnnoncesData, ListerAnnoncesErrors, ListerAnnoncesResponses, ListerSourcesData, ListerSourcesResponses, ListerVentesData, ListerVentesErrors, ListerVentesResponses, ListerZonesData, ListerZonesResponses, OuvrirAccesData, OuvrirAccesErrors, OuvrirAccesResponses, SeriesIndicateursData, SeriesIndicateursErrors, SeriesIndicateursResponses, SupprimerZoneData, SupprimerZoneErrors, SupprimerZoneResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -91,6 +91,11 @@ export const importerAnnonces = <ThrowOnError extends boolean = false>(options: 
  * Series Indicateurs
  */
 export const seriesIndicateurs = <ThrowOnError extends boolean = false>(options?: Options<SeriesIndicateursData, ThrowOnError>): RequestResult<SeriesIndicateursResponses, SeriesIndicateursErrors, ThrowOnError> => (options?.client ?? client).get<SeriesIndicateursResponses, SeriesIndicateursErrors, ThrowOnError>({ url: '/api/veille/indicateurs', ...options });
+
+/**
+ * Lister Sources
+ */
+export const listerSources = <ThrowOnError extends boolean = false>(options?: Options<ListerSourcesData, ThrowOnError>): RequestResult<ListerSourcesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListerSourcesResponses, unknown, ThrowOnError>({ url: '/api/veille/sources', ...options });
 
 /**
  * Derniere Synthese

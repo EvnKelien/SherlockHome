@@ -9,8 +9,6 @@ from worker.veille.sources.pap import collecter_pap
 from worker.veille.sources.seloger import collecter_seloger
 from worker.veille.zone_geo import ZoneGeo
 
-SOURCES_ANNONCES = ("seloger", "leboncoin", "pap", "bienici", "orpi", "agences")
-
 
 async def collecter_annonces(
     zones: list[ZoneGeo], criteres: dict[str, str]
@@ -21,6 +19,7 @@ async def collecter_annonces(
         "pap": await collecter_pap(zones),
         "bienici": await collecter_bienici(zones, criteres),
         "orpi": await collecter_orpi(zones),
-        "agences": await collecter_agences(zones),
     }
+    for resultat in await collecter_agences(zones):
+        results[resultat.source] = resultat
     return results
