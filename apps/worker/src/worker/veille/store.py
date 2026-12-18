@@ -168,13 +168,13 @@ async def _retirer_annonces_anciennes() -> int:
 async def integrer_dvf(ventes: list[VenteBrute]) -> ResumeDvf:
     async with get_session_maker()() as session:
         connues = {
-            row.id_mutation
-            for row in (
+            id_mutation
+            for id_mutation in (
                 await session.execute(select(VenteDvf.id_mutation).where(VenteDvf.id_mutation != None))  # noqa: E711
             )
             .scalars()
             .all()
-            if row is not None
+            if id_mutation is not None
         }
         ajoutees = 0
         for vente in ventes:

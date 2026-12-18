@@ -83,3 +83,77 @@ def test_annonce_pap_json_ld() -> None:
     assert annonce is not None
     assert annonce.prix_eur == 250000
     assert annonce.code_insee == "44109"
+
+
+class _ResultatFactice:
+    """The two shapes `integrer_dvf` reads off a session: column values and full rows."""
+
+    def __init__(self, valeurs: list) -> None:
+        self._valeurs = valeurs
+
+    def scalars(self):
+        return self
+
+    def all(self):
+        return self._valeurs
+
+    def first(self):
+        return self._valeurs[0] if self._valeurs else None
+
+
+class _SessionFactice:
+    def __init__(self, connues: list[str | None]) -> None:
+        self._connues = connues
+        self.ajoutes: list = []
+
+    async def execute(self, requete):
+        texte = str(requete)
+        if "vente_dvf.id_mutation" in texte:
+            return _ResultatFactice(self._connues)
+        if "vente_dvf.id" in texte:
+            return _ResultatFactice(list(range(1, len(self._connues) + len(self.ajoutes) + 1)))
+        raise AssertionError(f"requête inattendue: {texte[:120]}")
+
+    def add(self, objet) -> None:
+        self.ajoutes.append(objet)
+
+    async def commit(self) -> None:
+        return None
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *args):
+        return None
+
+
+async def test_integrer_dvf_ignore_les_ventes_connues(monkeypatch) -> None:
+    """A column select yields plain values, not rows: the second run must not crash."""
+    from datetime import UTC, datetime
+
+    import worker.veille.store as store
+    from worker.veille.domain import VenteBrute
+
+    session = _SessionFactice(["2025-1", None])
+    monkeypatch.setattr(
+        store, "get_session_maker", lambda: lambda: session, raising=True
+    )
+    ventes = [
+        VenteBrute(
+            id_mutation="2025-1",
+            date_mutation="2025-03-04",
+            prix_eur=250000,
+            code_insee="44109",
+        ),
+        VenteBrute(
+            id_mutation="2025-2",
+            date_mutation="2025-04-01",
+            prix_eur=300000,
+            code_insee="44109",
+        ),
+    ]
+    date = datetime.now(UTC).date()
+    monkeypatch.setattr(store, "_aujourdhui", lambda: date, raising=True)
+    resume = await store.integrer_dvf(ventes)
+    assert resume.ventes_ajoutees == 1
+    assert len(session.ajoutes) == 1
