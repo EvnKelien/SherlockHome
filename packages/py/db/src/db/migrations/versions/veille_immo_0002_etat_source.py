@@ -13,7 +13,7 @@ from alembic import op
 
 revision: str = "veille_immo_0002"
 down_revision: str | Sequence[str] | None = "veille_immo_0001"
-branch_labels: str | Sequence[str] | None = "veille_immo"
+branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
 
