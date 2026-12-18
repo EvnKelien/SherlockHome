@@ -213,14 +213,21 @@ async def _villes_geo(annonces: list[AnnonceBrute]) -> dict[str, dict[str, Any]]
     from worker.veille.geocoding import geocode
 
     villes: dict[str, dict[str, Any]] = {}
+    import structlog
+
+    logger = structlog.get_logger("veille.sources")
     for annonce in annonces:
         cle = (annonce.ville or "").strip().lower()
         if not cle or cle in villes:
             continue
         try:
             villes[cle] = await geocode(f"{annonce.ville}, Maine-et-Loire") or await geocode(annonce.ville or "") or {}
-        except Exception:  # noqa: BLE001 - one bad city must not fail the source
+        except Exception as exc:  # noqa: BLE001 - one bad city must not fail the source
+            logger.warning("agence_ville_non_geocodee", ville=annonce.ville, erreur=str(exc)[:200])
             villes[cle] = {}
+    ratees = [ville for ville, geo in villes.items() if not geo]
+    if ratees:
+        logger.warning("agences_villes_sans_coordonnees", villes=ratees[:20])
     return villes
 
 
