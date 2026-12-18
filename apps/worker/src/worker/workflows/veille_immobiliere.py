@@ -223,6 +223,22 @@ class VeilleImmobiliere:
 
         aujourdhui = await date_du_jour()
         zones = await resoudre_zones(await charger_zones())
+        import structlog
+
+        structlog.get_logger("veille").info(
+            "zones_resolues",
+            zones=[
+                {
+                    "nom": zone.nom,
+                    "type": zone.type_zone,
+                    "insee": zone.code_insee,
+                    "lat": zone.lat,
+                    "lon": zone.lon,
+                    "rayon_km": zone.rayon_km,
+                }
+                for zone in zones
+            ],
+        )
         collectes = await geocoder_annonces(await collecter_annonces(zones))
         nb_annonces = sum(len(collecte.annonces) for collecte in collectes)
         erreurs = {collecte.source: collecte.erreur for collecte in collectes if collecte.erreur}
