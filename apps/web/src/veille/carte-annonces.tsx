@@ -11,9 +11,9 @@ import iconRetinaUrl from "leaflet/dist/images/marker-icon-2x.png";
 import iconShadowUrl from "leaflet/dist/images/marker-shadow.png";
 import iconUrl from "leaflet/dist/images/marker-icon.png";
 
-import type { AnnonceLecture, ZoneLecture } from "@/api/generated/types.gen";
+import type { AnnonceLecture, VenteLecture, ZoneLecture } from "@/api/generated/types.gen";
 
-type Props = { annonces: AnnonceLecture[]; zones: ZoneLecture[] };
+type Props = { annonces: AnnonceLecture[]; ventes?: VenteLecture[]; zones: ZoneLecture[] };
 
 const iconeParDefaut = async () => {
   const L = await import("leaflet");
@@ -25,7 +25,7 @@ const iconeParDefaut = async () => {
   return L;
 };
 
-export const CarteAnnonces = ({ annonces, zones }: Props) => {
+export const CarteAnnonces = ({ annonces, ventes = [], zones }: Props) => {
   const conteneur = useRef<HTMLDivElement>(null);
   const carte = useRef<LeafletMap | null>(null);
   const [pret, setPret] = useState(false);
@@ -96,12 +96,31 @@ export const CarteAnnonces = ({ annonces, zones }: Props) => {
           );
         bornes.push([annonce.lat, annonce.lon]);
       }
+      for (const vente of ventes) {
+        if (vente.lat === null || vente.lon === null) {
+          continue;
+        }
+        L.circleMarker([vente.lat, vente.lon], {
+          radius: 6,
+          color: "#059669",
+          fillColor: "#059669",
+          fillOpacity: 0.75,
+        })
+          .addTo(map)
+          .bindPopup(
+            `<strong>${vente.prix_eur.toLocaleString("fr-FR")} €</strong>` +
+              (vente.prix_m2 ? ` · ${vente.prix_m2} €/m²` : "") +
+              `<br>Vente réelle ${vente.date_mutation}<br>` +
+              `${vente.surface_batie_m2 ?? "?"} m² · ${vente.ville ?? "?"}`
+          );
+        bornes.push([vente.lat, vente.lon]);
+      }
       if (bornes.length > 0) {
         map.fitBounds(L.latLngBounds(bornes).pad(0.15));
       }
     };
     void dessiner();
-  }, [pret, annonces, zones]);
+  }, [pret, annonces, ventes, zones]);
 
   return (
     <div

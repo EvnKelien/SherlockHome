@@ -1,6 +1,37 @@
 {
   "components": {
     "schemas": {
+      "AccesLecture": {
+        "properties": {
+          "actif": {
+            "title": "Actif",
+            "type": "boolean"
+          },
+          "protege": {
+            "title": "Protege",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "protege",
+          "actif"
+        ],
+        "title": "AccesLecture",
+        "type": "object"
+      },
+      "AccesRequete": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "AccesRequete",
+        "type": "object"
+      },
       "AnnonceLecture": {
         "properties": {
           "code_insee": {
@@ -404,6 +435,48 @@
         "title": "PointIndicateur",
         "type": "object"
       },
+      "PrixObserve": {
+        "properties": {
+          "date_observation": {
+            "title": "Date Observation",
+            "type": "string"
+          },
+          "prix_eur": {
+            "title": "Prix Eur",
+            "type": "number"
+          },
+          "variation_eur": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variation Eur"
+          },
+          "variation_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variation Pct"
+          }
+        },
+        "required": [
+          "date_observation",
+          "prix_eur",
+          "variation_eur",
+          "variation_pct"
+        ],
+        "title": "PrixObserve",
+        "type": "object"
+      },
       "ResultatImport": {
         "properties": {
           "baisses_prix": {
@@ -582,6 +655,154 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "VenteLecture": {
+        "properties": {
+          "code_insee": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code Insee"
+          },
+          "date_mutation": {
+            "title": "Date Mutation",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "id_mutation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Mutation"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "nb_pieces": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nb Pieces"
+          },
+          "prix_eur": {
+            "title": "Prix Eur",
+            "type": "number"
+          },
+          "prix_m2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prix M2"
+          },
+          "rue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rue"
+          },
+          "surface_batie_m2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Surface Batie M2"
+          },
+          "surface_terrain_m2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Surface Terrain M2"
+          },
+          "type_bien": {
+            "title": "Type Bien",
+            "type": "string"
+          },
+          "ville": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ville"
+          }
+        },
+        "required": [
+          "id",
+          "id_mutation",
+          "date_mutation",
+          "type_bien",
+          "surface_batie_m2",
+          "surface_terrain_m2",
+          "nb_pieces",
+          "prix_eur",
+          "prix_m2",
+          "rue",
+          "ville",
+          "code_insee",
+          "lat",
+          "lon"
+        ],
+        "title": "VenteLecture",
+        "type": "object"
+      },
       "ZoneCreation": {
         "properties": {
           "adresse": {
@@ -751,6 +972,66 @@
           }
         },
         "summary": "Report dependency status; always answers 200"
+      }
+    },
+    "/api/veille/acces": {
+      "get": {
+        "operationId": "lire_acces",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccesLecture"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Lire Acces",
+        "tags": [
+          "acces"
+        ]
+      },
+      "post": {
+        "operationId": "ouvrir_acces",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccesRequete"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccesLecture"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ouvrir Acces",
+        "tags": [
+          "acces"
+        ]
       }
     },
     "/api/veille/annonces": {
@@ -923,6 +1204,53 @@
           }
         },
         "summary": "Lister Annonces",
+        "tags": [
+          "annonces"
+        ]
+      }
+    },
+    "/api/veille/annonces_historique": {
+      "get": {
+        "operationId": "historique_prix_annonce",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "annonce_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Annonce Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PrixObserve"
+                  },
+                  "title": "Response Historique Prix Annonce",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Historique Prix Annonce",
         "tags": [
           "annonces"
         ]
@@ -1186,6 +1514,103 @@
         "summary": "Historique Syntheses",
         "tags": [
           "synthese"
+        ]
+      }
+    },
+    "/api/veille/ventes": {
+      "get": {
+        "operationId": "lister_ventes",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "zone_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Zone Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type_bien",
+            "required": false,
+            "schema": {
+              "default": "maison",
+              "enum": [
+                "maison",
+                "tous"
+              ],
+              "title": "Type Bien",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "depuis_annee",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 2000,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Depuis Annee"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 2000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VenteLecture"
+                  },
+                  "title": "Response Lister Ventes",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lister Ventes",
+        "tags": [
+          "ventes"
         ]
       }
     },

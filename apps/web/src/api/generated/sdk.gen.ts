@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreerZoneData, CreerZoneErrors, CreerZoneResponses, DerniereSyntheseData, DerniereSyntheseResponses, EcrireCriteresData, EcrireCriteresErrors, EcrireCriteresResponses, HealthData, HealthResponses, HistoriqueSynthesesData, HistoriqueSynthesesErrors, HistoriqueSynthesesResponses, ImporterAnnoncesData, ImporterAnnoncesErrors, ImporterAnnoncesResponses, LancerCollecteData, LancerCollecteErrors, LancerCollecteResponses, LireCriteresData, LireCriteresResponses, ListerAnnoncesData, ListerAnnoncesErrors, ListerAnnoncesResponses, ListerZonesData, ListerZonesResponses, SeriesIndicateursData, SeriesIndicateursErrors, SeriesIndicateursResponses, SupprimerZoneData, SupprimerZoneErrors, SupprimerZoneResponses } from './types.gen';
+import type { CreerZoneData, CreerZoneErrors, CreerZoneResponses, DerniereSyntheseData, DerniereSyntheseResponses, EcrireCriteresData, EcrireCriteresErrors, EcrireCriteresResponses, HealthData, HealthResponses, HistoriquePrixAnnonceData, HistoriquePrixAnnonceErrors, HistoriquePrixAnnonceResponses, HistoriqueSynthesesData, HistoriqueSynthesesErrors, HistoriqueSynthesesResponses, ImporterAnnoncesData, ImporterAnnoncesErrors, ImporterAnnoncesResponses, LancerCollecteData, LancerCollecteErrors, LancerCollecteResponses, LireAccesData, LireAccesResponses, LireCriteresData, LireCriteresResponses, ListerAnnoncesData, ListerAnnoncesErrors, ListerAnnoncesResponses, ListerVentesData, ListerVentesErrors, ListerVentesResponses, ListerZonesData, ListerZonesResponses, OuvrirAccesData, OuvrirAccesErrors, OuvrirAccesResponses, SeriesIndicateursData, SeriesIndicateursErrors, SeriesIndicateursResponses, SupprimerZoneData, SupprimerZoneErrors, SupprimerZoneResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -27,9 +27,31 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 export const health = <ThrowOnError extends boolean = false>(options?: Options<HealthData, ThrowOnError>): RequestResult<HealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<HealthResponses, unknown, ThrowOnError>({ url: '/api/health', ...options });
 
 /**
+ * Lire Acces
+ */
+export const lireAcces = <ThrowOnError extends boolean = false>(options?: Options<LireAccesData, ThrowOnError>): RequestResult<LireAccesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<LireAccesResponses, unknown, ThrowOnError>({ url: '/api/veille/acces', ...options });
+
+/**
+ * Ouvrir Acces
+ */
+export const ouvrirAcces = <ThrowOnError extends boolean = false>(options: Options<OuvrirAccesData, ThrowOnError>): RequestResult<OuvrirAccesResponses, OuvrirAccesErrors, ThrowOnError> => (options.client ?? client).post<OuvrirAccesResponses, OuvrirAccesErrors, ThrowOnError>({
+    url: '/api/veille/acces',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Lister Annonces
  */
 export const listerAnnonces = <ThrowOnError extends boolean = false>(options?: Options<ListerAnnoncesData, ThrowOnError>): RequestResult<ListerAnnoncesResponses, ListerAnnoncesErrors, ThrowOnError> => (options?.client ?? client).get<ListerAnnoncesResponses, ListerAnnoncesErrors, ThrowOnError>({ url: '/api/veille/annonces', ...options });
+
+/**
+ * Historique Prix Annonce
+ */
+export const historiquePrixAnnonce = <ThrowOnError extends boolean = false>(options: Options<HistoriquePrixAnnonceData, ThrowOnError>): RequestResult<HistoriquePrixAnnonceResponses, HistoriquePrixAnnonceErrors, ThrowOnError> => (options.client ?? client).get<HistoriquePrixAnnonceResponses, HistoriquePrixAnnonceErrors, ThrowOnError>({ url: '/api/veille/annonces_historique', ...options });
 
 /**
  * Lancer Collecte
@@ -79,6 +101,11 @@ export const derniereSynthese = <ThrowOnError extends boolean = false>(options?:
  * Historique Syntheses
  */
 export const historiqueSyntheses = <ThrowOnError extends boolean = false>(options?: Options<HistoriqueSynthesesData, ThrowOnError>): RequestResult<HistoriqueSynthesesResponses, HistoriqueSynthesesErrors, ThrowOnError> => (options?.client ?? client).get<HistoriqueSynthesesResponses, HistoriqueSynthesesErrors, ThrowOnError>({ url: '/api/veille/synthese/historique', ...options });
+
+/**
+ * Lister Ventes
+ */
+export const listerVentes = <ThrowOnError extends boolean = false>(options?: Options<ListerVentesData, ThrowOnError>): RequestResult<ListerVentesResponses, ListerVentesErrors, ThrowOnError> => (options?.client ?? client).get<ListerVentesResponses, ListerVentesErrors, ThrowOnError>({ url: '/api/veille/ventes', ...options });
 
 /**
  * Lister Zones

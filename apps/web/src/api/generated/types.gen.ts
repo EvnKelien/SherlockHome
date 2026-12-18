@@ -5,6 +5,30 @@ export type ClientOptions = {
 };
 
 /**
+ * AccesLecture
+ */
+export type AccesLecture = {
+    /**
+     * Actif
+     */
+    actif: boolean;
+    /**
+     * Protege
+     */
+    protege: boolean;
+};
+
+/**
+ * AccesRequete
+ */
+export type AccesRequete = {
+    /**
+     * Code
+     */
+    code: string;
+};
+
+/**
  * AnnonceLecture
  */
 export type AnnonceLecture = {
@@ -209,6 +233,28 @@ export type PointIndicateur = {
 };
 
 /**
+ * PrixObserve
+ */
+export type PrixObserve = {
+    /**
+     * Date Observation
+     */
+    date_observation: string;
+    /**
+     * Prix Eur
+     */
+    prix_eur: number;
+    /**
+     * Variation Eur
+     */
+    variation_eur: number | null;
+    /**
+     * Variation Pct
+     */
+    variation_pct: number | null;
+};
+
+/**
  * ResultatImport
  */
 export type ResultatImport = {
@@ -333,6 +379,68 @@ export type ValidationError = {
 };
 
 /**
+ * VenteLecture
+ */
+export type VenteLecture = {
+    /**
+     * Code Insee
+     */
+    code_insee: string | null;
+    /**
+     * Date Mutation
+     */
+    date_mutation: string;
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Id Mutation
+     */
+    id_mutation: string | null;
+    /**
+     * Lat
+     */
+    lat: number | null;
+    /**
+     * Lon
+     */
+    lon: number | null;
+    /**
+     * Nb Pieces
+     */
+    nb_pieces: number | null;
+    /**
+     * Prix Eur
+     */
+    prix_eur: number;
+    /**
+     * Prix M2
+     */
+    prix_m2: number | null;
+    /**
+     * Rue
+     */
+    rue: string | null;
+    /**
+     * Surface Batie M2
+     */
+    surface_batie_m2: number | null;
+    /**
+     * Surface Terrain M2
+     */
+    surface_terrain_m2: number | null;
+    /**
+     * Type Bien
+     */
+    type_bien: string;
+    /**
+     * Ville
+     */
+    ville: string | null;
+};
+
+/**
  * ZoneCreation
  */
 export type ZoneCreation = {
@@ -416,6 +524,47 @@ export type HealthResponses = {
 
 export type HealthResponse2 = HealthResponses[keyof HealthResponses];
 
+export type LireAccesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/veille/acces';
+};
+
+export type LireAccesResponses = {
+    /**
+     * Successful Response
+     */
+    200: AccesLecture;
+};
+
+export type LireAccesResponse = LireAccesResponses[keyof LireAccesResponses];
+
+export type OuvrirAccesData = {
+    body: AccesRequete;
+    path?: never;
+    query?: never;
+    url: '/api/veille/acces';
+};
+
+export type OuvrirAccesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type OuvrirAccesError = OuvrirAccesErrors[keyof OuvrirAccesErrors];
+
+export type OuvrirAccesResponses = {
+    /**
+     * Successful Response
+     */
+    200: AccesLecture;
+};
+
+export type OuvrirAccesResponse = OuvrirAccesResponses[keyof OuvrirAccesResponses];
+
 export type ListerAnnoncesData = {
     body?: never;
     path?: never;
@@ -479,6 +628,38 @@ export type ListerAnnoncesResponses = {
 };
 
 export type ListerAnnoncesResponse = ListerAnnoncesResponses[keyof ListerAnnoncesResponses];
+
+export type HistoriquePrixAnnonceData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Annonce Id
+         */
+        annonce_id: number;
+    };
+    url: '/api/veille/annonces_historique';
+};
+
+export type HistoriquePrixAnnonceErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type HistoriquePrixAnnonceError = HistoriquePrixAnnonceErrors[keyof HistoriquePrixAnnonceErrors];
+
+export type HistoriquePrixAnnonceResponses = {
+    /**
+     * Response Historique Prix Annonce
+     *
+     * Successful Response
+     */
+    200: Array<PrixObserve>;
+};
+
+export type HistoriquePrixAnnonceResponse = HistoriquePrixAnnonceResponses[keyof HistoriquePrixAnnonceResponses];
 
 export type LancerCollecteData = {
     body?: never;
@@ -655,6 +836,50 @@ export type HistoriqueSynthesesResponses = {
 };
 
 export type HistoriqueSynthesesResponse = HistoriqueSynthesesResponses[keyof HistoriqueSynthesesResponses];
+
+export type ListerVentesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Zone Id
+         */
+        zone_id?: number | null;
+        /**
+         * Type Bien
+         */
+        type_bien?: 'maison' | 'tous';
+        /**
+         * Depuis Annee
+         */
+        depuis_annee?: number | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/veille/ventes';
+};
+
+export type ListerVentesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListerVentesError = ListerVentesErrors[keyof ListerVentesErrors];
+
+export type ListerVentesResponses = {
+    /**
+     * Response Lister Ventes
+     *
+     * Successful Response
+     */
+    200: Array<VenteLecture>;
+};
+
+export type ListerVentesResponse = ListerVentesResponses[keyof ListerVentesResponses];
 
 export type ListerZonesData = {
     body?: never;

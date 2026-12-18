@@ -2,11 +2,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
-import type { ZoneCreation } from "@/api/generated/types.gen";
+import type { AnnonceLecture, VenteLecture, ZoneCreation } from "@/api/generated/types.gen";
 import { CarteAnnonces } from "@/veille/carte-annonces";
+import { FicheAnnonce, FicheVente } from "@/veille/fiches";
 import { Legende, LineChart } from "@/veille/line-chart";
 import { MarkdownSimple } from "@/veille/markdown-simple";
 import {
+  accesQuery,
   annoncesQuery,
   criteresQuery,
   creerZoneMutation,
@@ -14,10 +16,13 @@ import {
   importerAnnoncesMutation,
   indicateursQuery,
   lancerCollecteMutation,
+  ouvrirAccesMutation,
   supprimerZoneMutation,
   syntheseQuery,
+  ventesQuery,
   zonesQuery,
   type FiltresAnnonces,
+  type FiltresVentes,
 } from "@/veille/queries";
 
 const COULEURS = ["#2563eb", "#dc2626", "#059669", "#d97706", "#7c3aed"];
@@ -67,6 +72,8 @@ const Annonces = () => {
   const { data: zones = [] } = useQuery(zonesQuery);
   const [filtres, setFiltres] = useState<FiltresAnnonces>({});
   const { data: annonces = [], isLoading } = useQuery(annoncesQuery(filtres));
+  const { data: ventes = [] } = useQuery(ventesQuery({}));
+  const [detail, setDetail] = useState<AnnonceLecture | null>(null);
 
   const champ =
     "rounded-md border border-neutral-300 px-2 py-1 text-sm focus:border-blue-500 focus:outline-none";
@@ -146,7 +153,11 @@ const Annonces = () => {
             </thead>
             <tbody>
               {annonces.map((annonce) => (
-                <tr key={annonce.id} className="border-b border-neutral-100">
+                <tr
+                  key={annonce.id}
+                  className="cursor-pointer border-b border-neutral-100 hover:bg-neutral-50"
+                  onClick={() => setDetail(annonce)}
+                >
                   <td className="py-2 pr-3 font-medium">
                     {annonce.prix_eur.toLocaleString("fr-FR")} €
                   </td>
@@ -174,7 +185,113 @@ const Annonces = () => {
           </table>
         </div>
       )}
-      <CarteAnnonces annonces={annonces} zones={zones} />
+      <p className="text-xs text-neutral-500">
+        Cliquez sur une ligne pour la fiche détaillée (tous les champs, historique des prix,
+        lien source). Marqueurs bleus : annonces · points verts : ventes réelles notaire.
+      </p>
+      <CarteAnnonces annonces={annonces} ventes={ventes} zones={zones} />
+      {detail && <FicheAnnonce annonce={detail} onFermer={() => setDetail(null)} />}
+    </div>
+  );
+};
+
+const Ventes = () => {
+  const { data: zones = [] } = useQuery(zonesQuery);
+  const [filtres, setFiltres] = useState<FiltresVentes>({});
+  const { data: ventes = [], isLoading } = useQuery(ventesQuery(filtres));
+  const [detail, setDetail] = useState<VenteLecture | null>(null);
+
+  const champ =
+    "rounded-md border border-neutral-300 px-2 py-1 text-sm focus:border-blue-500 focus:outline-none";
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <select
+          className={champ}
+          value={filtres.zone_id ?? ""}
+          onChange={(event) =>
+            setFiltres((actuels) => ({
+              ...actuels,
+              zone_id: event.target.value === "" ? undefined : Number(event.target.value),
+            }))
+          }
+          aria-label="Zone des ventes"
+        >
+          <option value="">Toutes les zones</option>
+          {zones.map((zone) => (
+            <option key={zone.id} value={zone.id}>
+              {zone.nom}
+            </option>
+          ))}
+        </select>
+        <select
+          className={champ}
+          value={filtres.depuis_annee ?? ""}
+          onChange={(event) =>
+            setFiltres((actuels) => ({
+              ...actuels,
+              depuis_annee: event.target.value === "" ? undefined : Number(event.target.value),
+            }))
+          }
+          aria-label="Année des ventes"
+        >
+          <option value="">Toutes les années</option>
+          {[2026, 2025, 2024, 2023, 2022].map((annee) => (
+            <option key={annee} value={annee}>
+              depuis {annee}
+            </option>
+          ))}
+        </select>
+        <span className="text-xs text-neutral-500">{ventes.length} vente(s) réelle(s) DVF</span>
+      </div>
+      {isLoading ? (
+        <p className="text-sm text-neutral-500">Chargement…</p>
+      ) : ventes.length === 0 ? (
+        <p className="text-sm text-neutral-500">Aucune vente notaire pour ces filtres.</p>
+      ) : (
+        <div className="max-h-72 overflow-y-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-neutral-200 text-left text-xs text-neutral-500">
+                <th className="py-2 pr-3">Date</th>
+                <th className="py-2 pr-3">Prix</th>
+                <th className="py-2 pr-3">€/m²</th>
+                <th className="py-2 pr-3">Surface</th>
+                <th className="py-2 pr-3">Terrain</th>
+                <th className="py-2 pr-3">Pièces</th>
+                <th className="py-2 pr-3">Adresse</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ventes.map((vente) => (
+                <tr
+                  key={vente.id}
+                  className="cursor-pointer border-b border-neutral-100 hover:bg-neutral-50"
+                  onClick={() => setDetail(vente)}
+                >
+                  <td className="py-2 pr-3">{vente.date_mutation}</td>
+                  <td className="py-2 pr-3 font-medium">
+                    {vente.prix_eur.toLocaleString("fr-FR")} €
+                  </td>
+                  <td className="py-2 pr-3">{vente.prix_m2 ?? "—"}</td>
+                  <td className="py-2 pr-3">{vente.surface_batie_m2 ?? "—"} m²</td>
+                  <td className="py-2 pr-3">{vente.surface_terrain_m2 ?? "—"} m²</td>
+                  <td className="py-2 pr-3">{vente.nb_pieces ?? "—"}</td>
+                  <td className="py-2 pr-3 text-neutral-500">
+                    {[vente.rue, vente.ville].filter(Boolean).join(", ") || "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="text-xs text-neutral-500">
+        Cliquez sur une ligne pour la fiche détaillée de la vente (prix réellement payé,
+        surfaces, adresse).
+      </p>
+      {detail && <FicheVente vente={detail} onFermer={() => setDetail(null)} />}
     </div>
   );
 };
@@ -508,6 +625,60 @@ const Collecte = () => {
   );
 };
 
+const Verrou = ({ children }: { children: React.ReactNode }) => {
+  const queryClient = useQueryClient();
+  const { data: acces } = useQuery(accesQuery);
+  const ouvrir = useMutation(ouvrirAccesMutation());
+  const [code, setCode] = useState("");
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  if (!acces) {
+    return <p className="p-6 text-sm text-neutral-500">Chargement…</p>;
+  }
+  if (!acces.protege || acces.actif) {
+    return <>{children}</>;
+  }
+  return (
+    <main className="mx-auto max-w-sm p-10">
+      <form
+        className="space-y-3"
+        onSubmit={async (event) => {
+          event.preventDefault();
+          setErreur(null);
+          try {
+            await ouvrir.mutateAsync(code);
+            await queryClient.invalidateQueries({ queryKey: ["veille", "acces"] });
+          } catch (error) {
+            setErreur(error instanceof Error ? error.message : "accès refusé");
+          }
+        }}
+      >
+        <h1 className="text-xl font-semibold text-neutral-900">SherlockHome</h1>
+        <p className="text-sm text-neutral-600">
+          Accès protégé : saisissez le code partagé par le propriétaire de la veille.
+        </p>
+        <input
+          className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+          type="password"
+          placeholder="Code d'accès"
+          value={code}
+          onChange={(event) => setCode(event.target.value)}
+          required
+          autoFocus
+        />
+        <button
+          type="submit"
+          className="w-full rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          disabled={ouvrir.isPending}
+        >
+          Entrer
+        </button>
+        {erreur && <p className="text-sm text-red-600">{erreur}</p>}
+      </form>
+    </main>
+  );
+};
+
 const Dashboard = () => {
   return (
     <main className="mx-auto max-w-5xl space-y-6 p-6">
@@ -524,6 +695,9 @@ const Dashboard = () => {
       </Card>
       <Card titre="Offres et carte">
         <Annonces />
+      </Card>
+      <Card titre="Ventes réelles (notaire / DVF)">
+        <Ventes />
       </Card>
       <Card titre="Suivi du marché">
         <Historique />
@@ -542,5 +716,9 @@ const Dashboard = () => {
 };
 
 export const Route = createFileRoute("/")({
-  component: Dashboard,
+  component: () => (
+    <Verrou>
+      <Dashboard />
+    </Verrou>
+  ),
 });

@@ -14,6 +14,12 @@ import {
   seriesIndicateurs,
   supprimerZone,
 } from "@/api/generated";
+import {
+  historiquePrixAnnonce,
+  lireAcces,
+  listerVentes,
+  ouvrirAcces,
+} from "@/api/generated";
 import { unwrap } from "@/api/unwrap";
 import type {
   CriteresLecture,
@@ -87,4 +93,42 @@ export const importerAnnoncesMutation = () =>
   mutationOptions({
     mutationFn: (urls: string[]) =>
       importerAnnonces({ body: { urls }, throwOnError: true }).then(unwrap),
+  });
+
+export const ventesQuery = (filtres: FiltresVentes) =>
+  queryOptions({
+    queryKey: ["veille", "ventes", filtres],
+    queryFn: () =>
+      listerVentes({
+        query: { ...filtres, limit: 500 },
+        throwOnError: true,
+      }).then(unwrap),
+  });
+
+export type FiltresVentes = {
+  zone_id?: number;
+  depuis_annee?: number;
+};
+
+export const historiqueAnnonceQuery = (annonceId: number | null) =>
+  queryOptions({
+    queryKey: ["veille", "annonces", annonceId, "historique"],
+    queryFn: () =>
+      historiquePrixAnnonce({
+        query: { annonce_id: annonceId as number },
+        throwOnError: true,
+      }).then(unwrap),
+    enabled: annonceId !== null,
+  });
+
+export const accesQuery = queryOptions({
+  queryKey: ["veille", "acces"],
+  queryFn: () => lireAcces({ throwOnError: true }).then(unwrap),
+  retry: false,
+});
+
+export const ouvrirAccesMutation = () =>
+  mutationOptions({
+    mutationFn: (code: string) =>
+      ouvrirAcces({ body: { code }, throwOnError: true }).then(unwrap),
   });
